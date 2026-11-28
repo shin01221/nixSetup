@@ -2,11 +2,14 @@
 {
   flake.modules.nixos.tools =
     { pkgs, inputs, ... }:
+    let
+      unstable = pkgs.unstable or pkgs;
+    in
     {
       environment.systemPackages = with pkgs; [
         inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
         hyprpicker
-        (pkgs.unstable or pkgs).miru
+        unstable.miru
         nh
         wget
         sesh

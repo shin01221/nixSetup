@@ -7,10 +7,14 @@
       lib,
       pkgs,
       inputs,
+      hostFeatures,
       ...
     }:
     let
       userName = config.workstation.baseline.userName;
+      hasFeature = name: builtins.elem name hostFeatures;
+      usesKopuz = hasFeature "audio";
+      usesNoctalia = builtins.any hasFeature [ "umbriel" "niri" "hypr" "luciole" ];
     in
     {
       options.workstation.baseline = {
@@ -28,14 +32,16 @@
             "flakes"
           ];
           auto-optimise-store = true;
-          extra-substituters = [
-            "https://kopuz.cachix.org"
-            "https://noctalia.cachix.org"
-          ];
-          extra-trusted-public-keys = [
-            "kopuz.cachix.org-1:J2X3AnAYhKTJW5S3aCLoA1ckonQXVNZMQvhZA0YAufw="
-            "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-          ];
+          extra-substituters =
+            lib.optionals usesKopuz [ "https://kopuz.cachix.org" ]
+            ++ lib.optionals usesNoctalia [ "https://noctalia.cachix.org" ];
+          extra-trusted-public-keys =
+            lib.optionals usesKopuz [
+              "kopuz.cachix.org-1:J2X3AnAYhKTJW5S3aCLoA1ckonQXVNZMQvhZA0YAufw="
+            ]
+            ++ lib.optionals usesNoctalia [
+              "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+            ];
           # REMOVED niri.cachix.org — we don't trust it
         };
 

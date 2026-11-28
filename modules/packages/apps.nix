@@ -2,6 +2,9 @@
 {
   flake.modules.nixos.apps =
     { pkgs, inputs, ... }:
+    let
+      unstable = pkgs.unstable or pkgs;
+    in
     {
       environment.systemPackages = with pkgs; [
         telegram-desktop
@@ -22,7 +25,7 @@
         p7zip
         _7zz
         unrar
-        (pkgs.unstable or pkgs).opencode
+        unstable.opencode
         wayscriber
         gparted
         calibre
