@@ -31,7 +31,10 @@ let
   };
 in
 {
-  imports = [ ./colorsaver.nix ];
+  imports = [
+    ./colorsaver.nix
+    ./noctalia.nix
+  ];
 
   colorschemes.catppuccin = {
     enable = true;

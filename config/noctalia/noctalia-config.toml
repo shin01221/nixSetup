@@ -634,7 +634,8 @@ wallpaper_scheme = "m3-monochrome"
         "obs",
         "bat",
         "lazygit",
-        "yazi"
+        "yazi",
+        "neovim"
     ]
     enable_builtin_templates = true
     enable_community_templates = true

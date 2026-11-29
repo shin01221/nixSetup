@@ -143,6 +143,8 @@ Run the narrowest check that proves the change:
 4. For generated Nix expressions, use
    `nix-instantiate --parse --expr '<expr>'` first, then
    `nix-instantiate --eval --json --strict --expr '<expr>'` when JSON-compatible.
+5. Clean up build outputs when finished: `rm -f result result-*` so the repo is
+   not left with generated build links.
 
 ## Secrets
 

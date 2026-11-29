@@ -440,9 +440,10 @@ block_capture = true
 
 # Dolphin dialogs and main window.
 [[window_rule]]
-match.title = '^Deleting.*'
+match.title = '(^Deleting.*|org\.kde\.kdeconnect\.daemon)'
 default_floating = true
 default_floating_size = { width = 0.30, height = 0.20 }
+default_position = { x = 0, y = 0, anchor = "center" }
 
 [[window_rule]]
 match.app_id = '^(org\.kde\.dolphin$|^heroic.*|.*org\.kde\.okular.*|dev\.noctalia\.luciole)'
