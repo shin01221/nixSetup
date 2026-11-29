@@ -1,0 +1,4 @@
+# Include this file in config.toml, then select: [effects] screen = "motion_clarity"
+[effects.preset.motion_clarity]
+kind = "screen"
+shader = "shader.glsl"

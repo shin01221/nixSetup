@@ -32,6 +32,11 @@
         force = true;
       };
 
+      xdg.configFile."umbriel/shaders" = {
+        source = ../config/umbriel/shaders;
+        recursive = true;
+      };
+
       xdg.configFile."umbriel/solid.toml" = {
         source = ../config/umbriel/solid.toml;
         force = true;

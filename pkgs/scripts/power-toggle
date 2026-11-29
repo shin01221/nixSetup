@@ -231,12 +231,16 @@ umbriel_on() {
     have umbriel || return 0
     umbriel config set animation.enabled false >/dev/null 2>&1 || true
     umbriel config set appearance.blur.enabled false >/dev/null 2>&1 || true
+    umbriel config set effects.cursor '""' >/dev/null 2>&1 || true
+    umbriel config set effects.screen '""' >/dev/null 2>&1 || true
 }
 
 umbriel_off() {
     have umbriel || return 0
     umbriel config unset animation.enabled >/dev/null 2>&1 || true
     umbriel config unset appearance.blur.enabled >/dev/null 2>&1 || true
+    umbriel config unset effects.cursor >/dev/null 2>&1 || true
+    umbriel config unset effects.screen >/dev/null 2>&1 || true
 }
 
 refresh_which_key() {
@@ -370,8 +374,8 @@ usage() {
 Usage: power-toggle [auto|on|off|toggle|status|watch] [niri|umbriel]
 
   auto    Follow AC/battery state (default)
-  on      Force power saver on: animations/blur off, dim screen
-  off     Force power saver off: animations/blur on, full brightness
+  on      Force power saver on: animations/blur/shaders off, dim screen
+  off     Force power saver off: animations/blur/shaders on, full brightness
   toggle  Flip the current state and force it
   status  Print the current power saver state
   watch   Follow power changes until interrupted
