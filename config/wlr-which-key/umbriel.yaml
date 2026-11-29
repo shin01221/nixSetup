@@ -120,6 +120,9 @@ menu:
       - key: "t"
         desc: ToggleTransparency
         cmd: transparency-toggle.sh umbriel
+      - key: "c"
+        desc: ToggleCursorEffect
+        cmd: umbriel msg effect-cursor-toggle
   - key: "f"
     desc: Scratchpads
     submenu:
