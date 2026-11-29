@@ -9,10 +9,8 @@
       environment.systemPackages = with pkgs; [
         inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
         hyprpicker
-        unstable.miru
         nh
         wget
-        sesh
         git
         killall
         lazygit
@@ -36,7 +34,6 @@
         fastfetch
         nitch
         starship
-        lazyssh
         nixfmt
         blueman
         ffmpeg
