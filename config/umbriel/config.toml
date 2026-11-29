@@ -42,6 +42,7 @@ XCURSOR_SIZE = "24"
 # ==============================================================================
 [output.eDP-1]
 vrr = "fullscreen"
+workspace_axis = "vertical"
 
 # ==============================================================================
 # Input
@@ -159,12 +160,12 @@ default_display = "normal"
 "Mod+H" = "window-focus-left"
 "Mod+L" = "window-focus-right"
 
-"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+Left" = "window-move-or-output-left"
 "Mod+Ctrl+Down" = "window-move-down"
 "Mod+Ctrl+Up" = "window-move-up"
-"Mod+Ctrl+Right" = "column-move-right"
-"Mod+Ctrl+H" = "column-move-left"
-"Mod+Ctrl+L" = "column-move-right"
+"Mod+Ctrl+Right" = "window-move-or-output-right"
+"Mod+Ctrl+H" = "window-move-or-output-left"
+"Mod+Ctrl+L" = "window-move-or-output-right"
 
 "Mod+J" = "window-focus-or-workspace-down"
 "Mod+K" = "window-focus-or-workspace-up"
@@ -242,6 +243,9 @@ default_display = "normal"
 "Mod+Alt+J" = "window-modify-secondary-extent +0.06"
 
 "Mod+Space" = { action = "window-toggle-floating", repeat = false }
+"Mod+Alt+Minus" = { action = "window-minimize", repeat = false }
+"Mod+Shift+Minus" = { action = "workspace-toggle-show-desktop", repeat = false }
+"Mod+Alt+Tab" = { action = "spawn focus-last.sh", repeat = false }
 "Mod+Shift+H" = { action = "window-focus-switch-floating", repeat = false }
 "Mod+G" = { action = "column-toggle-tabbed", repeat = false }
 
@@ -324,8 +328,12 @@ default_maximize_to_edges = true
 match.is_floating = true
 corner_radius = 5
 border_width = 1
-# default_floating_size_px = { width = 800, height = 800 }
 dim_behind = 0.3
+
+# Title bars on the stacking workspace.
+[[window_rule]]
+match.layout = "stacking"
+title_bar = "on"
 
 # Wallpaper history picker: centered 800x800 floating terminal.
 [[window_rule]]
@@ -490,6 +498,10 @@ name = "web"
 
 [[workspace]]
 name = "dev"
+
+[[workspace]]
+name = "stacking"
+layout.mode = "stacking"
 
 # =================================================================================
 # overview

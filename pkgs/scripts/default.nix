@@ -1,4 +1,4 @@
-{ pkgs, wm ? "auto", enablePowerToggle ? true }:
+{ pkgs, wm ? "auto", enablePowerToggle ? true, enableFocusLast ? false }:
 let
   lib = pkgs.lib;
 
@@ -25,6 +25,9 @@ pkgs.stdenv.mkDerivation {
       ${lib.optionalString (!enablePowerToggle) ''
       [ "$name" = "power-toggle" ] && continue
       ''}
+      ${lib.optionalString (!enableFocusLast) ''
+      [ "$name" = "focus-last.sh" ] && continue
+      ''}
       cp -a "$f" $out/bin/
     done
 
@@ -37,5 +40,11 @@ pkgs.stdenv.mkDerivation {
 
     wrapProgram $out/bin/router-new-ip \
       --prefix PATH : ${lib.makeBinPath [ pkgs.python3 ]}
+
+    ${lib.optionalString enableFocusLast ''
+    chmod +x $out/bin/focus-last.sh
+    wrapProgram $out/bin/focus-last.sh \
+      --prefix PATH : ${lib.makeBinPath [ pkgs.jq ]}
+    ''}
   '';
 }

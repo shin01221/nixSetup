@@ -15,7 +15,11 @@
         builtins.elem "noctalia" hostFeatures
         && (builtins.elem "umbriel" hostFeatures || builtins.elem "niri" hostFeatures);
 
-      scripts = pkgs.callPackage ../pkgs/scripts { inherit wm enablePowerToggle; };
+      enableFocusLast = builtins.elem "umbriel" hostFeatures;
+
+      scripts = pkgs.callPackage ../pkgs/scripts {
+        inherit wm enablePowerToggle enableFocusLast;
+      };
     in
     {
       home.packages = [ scripts ];
