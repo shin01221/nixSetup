@@ -32,6 +32,7 @@ const float CREASE_GAIN       = 0.55;  // highlight where the content folds over
 const float HALO_WIDTH        = 48.0;  // strain lines in the hidden side
 const float HALO_GAIN         = 0.5;
 const float STRAIN_FREQ       = 0.30;  // radians per pixel for strain lines
+const float DROPDOWN_ASPECT   = 2.5;   // wide, short windows use the dropdown slide
 const vec3  FALLBACK_A        = vec3(0.42, 0.55, 1.00); // used when palette is off
 const vec3  FALLBACK_B        = vec3(0.78, 0.45, 1.00);
 // ---------------------------------------------------------------------------
@@ -48,6 +49,17 @@ vec3 sky_color(float t) {
 vec4 animation(vec2 uv) {
     float w = umbriel_clamped_progress;           // 0 -> 1 for both open and close
     bool opening = umbriel_direction > 0.0;
+
+    // The dropdown terminal slides its content down on open and up on close.
+    // Moving the window itself would hit the floating clamp, so move the sample.
+    if (umbriel_size.x > DROPDOWN_ASPECT * umbriel_size.y) {
+        float offset = opening ? 1.0 - w : w;
+        float y = uv.y + offset;
+        if (y >= 1.0) {
+            return vec4(0.0);
+        }
+        return umbriel_sample(vec2(uv.x, y));
+    }
 
     // Exact endpoints: opening starts empty / ends untouched; closing the reverse.
     if (opening ? w >= 1.0 : w <= 0.0) { return umbriel_sample(uv); }

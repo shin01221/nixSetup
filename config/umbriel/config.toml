@@ -356,6 +356,12 @@ dim_behind = 0.3
 match.layout = "stacking"
 title_bar = "on"
 
+# Ghostty and foot terminals use this floating size; in tiling layouts they
+# still open tiled and remember it for when they float, such as in stacking.
+[[window_rule]]
+match.app_id = '^(com\.mitchellh\.ghostty|foot|footclient)$'
+default_floating_size = { width = 0.8, height = 0.9 }
+
 # Wallpaper history picker: centered 800x800 floating terminal.
 [[window_rule]]
 match.app_id = '^wallpaper-picker$'
@@ -416,11 +422,18 @@ match.title = 'calibre\s+-\s+Preferences'
 default_floating = true
 default_floating_size_px = { width = 1100, height = 800 }
 
+# Dropdown terminal: full width, about 45% of the screen height. The animation
+# shader slides its content down on open and up on close.
 [[window_rule]]
 match.app_id = '^foot-dropterm$|^kitty-dropterm$'
 default_floating = true
-default_position = { x = 0, y = 15, anchor = "bottom" }
-default_floating_size = { width = 0.6, height = 0.5 }
+default_pinned = true
+default_position = { x = 0, y = 0, anchor = "top_left" }
+default_floating_size = { width = 1.0, height = 0.45 }
+title_bar = "off"
+border_width = 0
+corner_radius = 0
+shadow = false
 
 [[window_rule]]
 match.app_id = '^org\.kde\.ark$|hyprland-share-picker'
