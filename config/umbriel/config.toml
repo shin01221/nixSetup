@@ -324,7 +324,7 @@ default_maximize_to_edges = true
 match.is_floating = true
 corner_radius = 5
 border_width = 1
-default_floating_size_px = { width = 800, height = 800 }
+# default_floating_size_px = { width = 800, height = 800 }
 dim_behind = 0.3
 
 # Wallpaper history picker: centered 800x800 floating terminal.
@@ -382,10 +382,10 @@ default_pinned = true
 match.app_id = ['^org\.keepassxc\.KeePassXC$', '^org\.gnome\.World\.Secrets$']
 block_capture = true
 
-# [[window_rule]]
-# match.title = 'calibre\s+-\s+Preferences'
-# default_floating = true
-# default_floating_size_px = { width = 1100, height = 800 }
+[[window_rule]]
+match.title = 'calibre\s+-\s+Preferences'
+default_floating = true
+default_floating_size_px = { width = 1100, height = 800 }
 
 [[window_rule]]
 match.app_id = '^foot-dropterm$|^kitty-dropterm$'
@@ -504,7 +504,9 @@ background_blur = false
 [[scratchpad]]
 name = "music"
 layout.mode = "scrolling"
+layout.gap = 5
 layout.struts = { left = 30, right = 30, top = 30, bottom = 30 }
+layout.scrolling.default_extent_fraction = 1.0
 hide_when_empty = true
 
 [[window_rule]]
@@ -513,8 +515,8 @@ default_scratchpad = "music"
 default_focused = true
 # Scratchpad windows ignore default_maximize; tile Kopuz so the 1.0 extent
 # fills the music pad inside its struts.
-default_floating = false
-default_scrolling_extent = 1.0
+# default_floating = false
+# default_scrolling_extent = 1.0
 dim_behind = 0.4
 
 [[scratchpad]]

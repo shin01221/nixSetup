@@ -17,6 +17,7 @@
           font_size = 12;
           fps_limit = [
             60
+            30
             120
           ];
           fps_limit_method = "late";
