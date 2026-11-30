@@ -14,6 +14,7 @@
         kdePackages.qtsvg
         thunar
         vlc
+        pear-desktop
         ff2mpv-rust
         upscayl
         inputs.wlr-which-key-patched.packages.${pkgs.stdenv.hostPlatform.system}.default

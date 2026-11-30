@@ -5,6 +5,7 @@ let
 
   nixosFeatures = [
     "baseline"
+    "adblock"
     "tools"
     "dev"
     "apps"
