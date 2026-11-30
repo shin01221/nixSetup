@@ -264,6 +264,7 @@ cursor="singularity-cursor"
 "Mod+Alt+J" = "window-modify-secondary-extent +0.06"
 
 "Mod+Space" = { action = "window-toggle-floating", repeat = false }
+"Mod+Alt+P" = { action = "window-toggle-pinned", repeat = false }
 "Mod+Alt+Minus" = { action = "window-minimize", repeat = false }
 "Mod+Shift+Minus" = { action = "workspace-toggle-show-desktop", repeat = false }
 "Mod+Alt+Tab" = { action = "spawn focus-last.sh", repeat = false }
@@ -322,6 +323,18 @@ match.app_id = '.*zen.*'
 match.title = '^(\([0-9]\))*.*YouTube.*'
 opacity = 1.0
 blur = false
+
+# Pulse border on the music players: kopuz by app id, rmpc by window title (TUI).
+[[window_rule]]
+match.app_id = '^kopuz$'
+border_effect = "pulse"
+border_effect_unfocused = true
+
+[[window_rule]]
+match.app_id = '^foot$'
+match.title = 'rmpc'
+border_effect = "pulse"
+border_effect_unfocused = true
 
 [[window_rule]]
 match.app_id = 'dev\.noctalia\.UmbrielSharePicker'
@@ -639,6 +652,7 @@ default_focused = true
 # =================================================================================
 [include.optional]
 files = [
+  "shaders/border/pulse/effect.toml",
   "shaders/windows/sky-manipulation/effect.toml",
   "shaders/cursor/singularity-cursor/effect.toml",
   "~/.config/umbriel/noctalia.toml",

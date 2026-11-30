@@ -7,10 +7,14 @@ CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 noctaliaConf="$CONFIG_HOME/noctalia"
 powersaverNoctalia="$noctaliaConf/powersaver.toml"
 niriConf="$CONFIG_HOME/niri/override.kdl"
+umbrielConf="$CONFIG_HOME/umbriel/config.toml"
+umbrielPowersaver="$CONFIG_HOME/umbriel/powersaver.toml"
+umbrielOverride="$CONFIG_HOME/umbriel/override.toml"
 
 stateDir="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/power-toggle-$(id -u)"
 modeFile="$stateDir/mode"
 activeFile="$stateDir/active"
+transparencyState="$stateDir/transparency"
 persistDir="${XDG_STATE_HOME:-$HOME/.local/state}/power-toggle"
 noctaliaState="$persistDir/noctalia.state"
 
@@ -191,25 +195,8 @@ niri_is_off() {
     [ -f "$niriConf" ] && has_line '^[[:space:]]*//[[:space:]]*include[[:space:]]+"powersaver\.kdl"' "$niriConf"
 }
 
-niri_transparency_on() {
-    [ -f "$niriConf" ] || return 0
-    if has_line '^[[:space:]]*//[[:space:]]*include[[:space:]]+"transparency\.kdl"' "$niriConf"; then
-        inline_sub '^[[:space:]]*//[[:space:]]*include[[:space:]]+"transparency\.kdl".*' 'include "transparency.kdl"' "$niriConf"
-    elif ! has_line '^[[:space:]]*include[[:space:]]+"transparency\.kdl"' "$niriConf"; then
-        printf '\ninclude "transparency.kdl"\n' >>"$niriConf"
-    fi
-}
-
-niri_transparency_off() {
-    [ -f "$niriConf" ] || return 0
-    if has_line '^[[:space:]]*include[[:space:]]+"transparency\.kdl"' "$niriConf"; then
-        inline_sub '^[[:space:]]*include[[:space:]]+"transparency\.kdl".*' '// include "transparency.kdl"' "$niriConf"
-    fi
-}
-
 niri_on() {
     [ -f "$niriConf" ] || return 0
-    niri_transparency_on
     if niri_is_on; then
         return 0
     elif niri_is_off; then
@@ -221,10 +208,76 @@ niri_on() {
 
 niri_off() {
     [ -f "$niriConf" ] || return 0
-    niri_transparency_off
     if niri_is_on; then
         inline_sub '^[[:space:]]*include[[:space:]]+"powersaver\.kdl".*' '// include "powersaver.kdl"' "$niriConf"
     fi
+}
+
+transparency_is_on() {
+    case "$wm" in
+        niri)
+            [ -f "$niriConf" ] && has_line '^[[:space:]]*//[[:space:]]*include[[:space:]]+"transparency\.kdl"' "$niriConf"
+            ;;
+        umbriel)
+            [ -f "$umbrielOverride" ] && has_line '^[[:space:]]*"~/.config/umbriel/transparency\.toml"' "$umbrielOverride"
+            ;;
+        *) return 1 ;;
+    esac
+}
+
+transparency_toggle() {
+    local script
+    script="$(dirname "$0")/transparency-toggle.sh"
+    if [ ! -x "$script" ]; then
+        script="$(command -v transparency-toggle.sh || true)"
+    fi
+    [ -n "$script" ] || return 0
+    "$script" "$wm" >/dev/null 2>&1 || true
+}
+
+transparency_state_save() {
+    mkdir -p "$stateDir"
+    if transparency_is_on; then
+        printf 'on\n' >"$transparencyState"
+    else
+        printf 'off\n' >"$transparencyState"
+    fi
+}
+
+transparency_disable() {
+    transparency_is_on || return 0
+    transparency_toggle
+}
+
+transparency_restore() {
+    local saved
+    saved="$(cat "$transparencyState" 2>/dev/null || true)"
+    rm -f "$transparencyState"
+    [ "$saved" = "on" ] || return 0
+    if transparency_is_on; then
+        return 0
+    fi
+    transparency_toggle
+}
+
+umbriel_conf_replace() {
+    local path="$1"
+    case "$path" in
+        /*) ;;
+        *) path="$PWD/$path" ;;
+    esac
+    umbriel config-replace "$path" >/dev/null 2>&1 || true
+}
+
+umbriel_powersaver_write() {
+    [ -f "$umbrielConf" ] || return 0
+    mkdir -p "$(dirname "$umbrielPowersaver")" 2>/dev/null || return 0
+    cp -L "$umbrielConf" "$umbrielPowersaver" 2>/dev/null || return 0
+    inline_sub '^[[:space:]]*border_effect.*$' '' "$umbrielPowersaver" 2>/dev/null || true
+}
+
+umbriel_powersaver_remove() {
+    rm -f "$umbrielPowersaver"
 }
 
 umbriel_on() {
@@ -233,6 +286,11 @@ umbriel_on() {
     umbriel config set appearance.blur.enabled false >/dev/null 2>&1 || true
     umbriel config set effects.cursor '""' >/dev/null 2>&1 || true
     umbriel config set effects.screen '""' >/dev/null 2>&1 || true
+    umbriel config set effects.border '""' >/dev/null 2>&1 || true
+    umbriel_powersaver_write
+    if [ -f "$umbrielPowersaver" ]; then
+        umbriel_conf_replace "$umbrielPowersaver"
+    fi
 }
 
 umbriel_off() {
@@ -241,6 +299,11 @@ umbriel_off() {
     umbriel config unset appearance.blur.enabled >/dev/null 2>&1 || true
     umbriel config unset effects.cursor >/dev/null 2>&1 || true
     umbriel config unset effects.screen >/dev/null 2>&1 || true
+    umbriel config unset effects.border >/dev/null 2>&1 || true
+    if [ -f "$umbrielConf" ]; then
+        umbriel_conf_replace "$umbrielConf"
+    fi
+    umbriel_powersaver_remove
 }
 
 refresh_which_key() {
@@ -275,6 +338,10 @@ apply_on() {
     set_brightness 30%
     noctalia_apply_on
     noctalia_conf_write
+    if [ ! -f "$transparencyState" ]; then
+        transparency_state_save
+    fi
+    transparency_disable
     case "$wm" in
         niri) niri_on ;;
         umbriel) umbriel_on ;;
@@ -288,6 +355,7 @@ apply_off() {
     set_brightness 100%
     noctalia_conf_remove
     noctalia_apply_off
+    transparency_restore
     case "$wm" in
         niri) niri_off ;;
         umbriel) umbriel_off ;;
