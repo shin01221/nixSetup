@@ -59,15 +59,18 @@ tap = true
 sensitivity = 0.3
 disable_on_external_mouse = true
 
+[input.mouse]
+sensitivity = 0.9
+
 [input.focus]
-follows_mouse = "sloppy"
+# follows_mouse = "sloppy"
 follows_mouse_max_scroll = 0.3
 
 [input.cursor]
 theme = "Bibata-Modern-Classic"
 size = 24
 hide_when_typing = true
-hide_timeout_ms = 1000
+hide_timeout_ms = 4000
 
 [workspaces]
 back_and_forth = true
@@ -326,7 +329,7 @@ blur = false
 
 # Pulse border on the music players: kopuz by app id, rmpc by window title (TUI).
 [[window_rule]]
-match.app_id = '^kopuz$'
+match.app_id = '^(?!kopuz$).*'
 border_effect = "pulse"
 border_effect_unfocused = true
 
@@ -362,7 +365,7 @@ default_maximize_to_edges = true
 match.is_floating = true
 corner_radius = 5
 border_width = 1
-dim_behind = 0.3
+dim_behind = 0.2
 
 # Title bars on the stacking workspace.
 [[window_rule]]
@@ -573,7 +576,7 @@ hide_when_empty = true
 match.app_id = "^kopuz$"
 default_scratchpad = "music"
 default_focused = true
-dim_behind = 0.4
+dim_behind = 0.2
 
 [[scratchpad]]
 name = "read"
