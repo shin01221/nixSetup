@@ -135,7 +135,13 @@
             nerd-fonts.jetbrains-mono
             inter
             ((pkgs.unstable or pkgs).noto-fonts.override {
-              variants = [ "Noto Sans Arabic" ];
+              # "Noto Sans Arabic" alone leaves the "Noto Sans" family in
+              # fonts.fontconfig.defaultFonts uninstalled, so fontconfig falls
+              # back to Noto Sans CJK for anything that asks for it.
+              variants = [
+                "Noto Sans"
+                "Noto Sans Arabic"
+              ];
             })
           ];
           fontconfig = {
