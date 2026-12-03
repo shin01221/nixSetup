@@ -10,11 +10,12 @@
     network.torProxy.enable = true;
   };
 
-  # Legion 5 15ARH05 (BOE 0x08DF panel): the panel advertises AUX backlight
-  # support (spurious DPCD OLED bit) but is physically wired for PWM, so force
-  # PWM. Kernel 7.3 also gates the PWM ABM path on panel_type, so the bogus
-  # OLED detection makes it drop every backlight update and the panel stays at
-  # max. DC_DISABLE_CUSTOM_BRIGHTNESS_CURVE (0x40000) keeps the mapping linear.
+  # Legion 5 15ARH05 (BOE 0x08E8 / NV156FHM-NX1 panel): the panel advertises
+  # AUX backlight support (spurious DPCD OLED bit) but is physically wired for
+  # PWM, so force PWM. Kernel 7.3 also gates the PWM ABM path on panel_type, so
+  # the bogus OLED detection makes it drop every backlight update and the panel
+  # stays at max. DC_DISABLE_CUSTOM_BRIGHTNESS_CURVE (0x40000) keeps the mapping
+  # linear.
   boot.kernelParams = [
     "amdgpu.backlight=0"
     "amdgpu.dcdebugmask=0x40000"

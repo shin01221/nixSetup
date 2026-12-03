@@ -70,7 +70,8 @@
           # panel by gating the ABM path on its misdetected OLED panel type.
           # TODO: drop this pin (and the matching driver in hardware/nvidia.nix)
           # once a newer kernel fixes the ABM panel-type gate; 7.4-rc5 is still
-          # affected. See "Known issues" in README.md.
+          # affected. See "Known issues" in README.md and
+          # https://gitlab.freedesktop.org/drm/amd/-/issues/6111.
           kernelPackages = pkgs.unstable.linuxPackages;
           kernelModules = [ "uvcvideo" ];
         };

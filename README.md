@@ -255,19 +255,25 @@ builder still sets the environment variable for standalone activation.
 ### Laptop backlight on kernel 7.3+ (Lenovo Legion 5 15ARH05)
 
 Kernels 7.3 and newer drop PWM backlight updates on this laptop. The BOE
-0x08DF panel reports a spurious OLED type, and the new AMD ABM code only
-enables the PWM path for LCD/MiniLED panels. Writing
+0x08E8 panel (NV156FHM-NX1) reports a spurious OLED type, and the new AMD ABM
+code only enables the PWM path for LCD/MiniLED panels. Writing
 `/sys/class/backlight/amdgpu_bl*/brightness` succeeds, but the panel stays at
-full brightness and `actual_brightness` reads `65536`.
+full brightness and `actual_brightness` does not follow the writes.
 
 As a workaround, `boot.kernelPackages` is pinned to the 6.18 LTS in
 `modules/system/baseline.nix`, with the matching NVIDIA driver in
-`modules/hardware/nvidia.nix`. Kernel 7.4-rc5 is still affected.
+`modules/hardware/nvidia.nix`. Kernel 7.3.7 and 7.4-rc5 are still affected.
+
+Upstream regression:
+[drm/amd#6111](https://gitlab.freedesktop.org/drm/amd/-/issues/6111). As of
+2026-12-03 no fix is merged; the issue contains a diagnostic revert but no
+accepted patch.
 
 **When to revert:** switch both back to `linuxPackages_latest` once a newer
-kernel fixes the ABM panel-type gate. Test by booting it with
-`amdgpu.backlight=0` and checking that `brightnesscontrol.sh d` actually dims
-the panel. Background: `.opencode/operator-notes.md` (2026-12-03).
+kernel fixes the ABM panel-type gate. Check the upstream issue first, then test
+by booting with `amdgpu.backlight=0` and confirming that
+`brightnesscontrol.sh d` actually dims the panel. Background:
+`.opencode/operator-notes.md` (2026-12-03).
 
 ## Cleaning Home Manager and the Nix store
 

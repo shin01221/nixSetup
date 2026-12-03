@@ -123,16 +123,17 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
 
 ## 2026-12-03 — Legion 5 brightness broken on kernel 7.3 (real root cause)
 
-- **Finding:** On `shin` (Lenovo Legion 5 15ARH05, BOE 0x08DF panel) the panel
-  reports a spurious DPCD OLED bit, so `amdgpu_dm_set_panel_type()` sets
-  `link->panel_type = PANEL_TYPE_OLED` (visible via `drm_info` connector
-  property `panel_type = OLED`). Kernel 7.3's new `abm_feature_support()` only
-  returns `ABM_LCD_SUPPORT` for `PANEL_TYPE_LCD`/`PANEL_TYPE_MINILED`; on a
-  forced-PWM link it returns `ABM_FEATURE_NO_SUPPORT`, so
-  `dmub_abm_set_backlight_level_pwm_ex()` silently drops every update.
-  `brightness` accepts writes, `actual_brightness` sticks at `65536`, and the
-  panel stays at max. This is independent of the custom brightness curve that
-  7.3 also introduced: `dcdebugmask=0x40000` alone does not fix it.
+- **Finding:** On `shin` (Lenovo Legion 5 15ARH05, BOE 0x08E8 /
+  NV156FHM-NX1 panel) the panel reports a spurious DPCD OLED bit, so
+  `amdgpu_dm_set_panel_type()` sets `link->panel_type = PANEL_TYPE_OLED`
+  (visible via `drm_info` connector property `panel_type = OLED`). Kernel
+  7.3's new `abm_feature_support()` only returns `ABM_LCD_SUPPORT` for
+  `PANEL_TYPE_LCD`/`PANEL_TYPE_MINILED`; on a forced-PWM link it returns
+  `ABM_FEATURE_NO_SUPPORT`, so `dmub_abm_set_backlight_level_pwm_ex()`
+  silently drops every update. `brightness` accepts writes,
+  `actual_brightness` sticks at the maximum, and the panel stays at max. This
+  is independent of the custom brightness curve that 7.3 also introduced:
+  `dcdebugmask=0x40000` alone does not fix it.
 - **Why it matters:** There is no module parameter or `dcdebugmask` bit to
   override `panel_type`; `amdgpu.backlight=0` only forces the PWM control type,
   not the ABM feature gate. 7.2.x always returned `ABM_LCD_SUPPORT`, which is
@@ -144,4 +145,6 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
   `amdgpu.backlight=0`; `dcdebugmask=0x40000` is harmless and keeps the mapping
   linear. `brightnesscontrol.sh` and `power-toggle` auto-detect `amdgpu_bl*`
   instead of hardcoding `amdgpu_bl1`. Revisit once a 7.3.y/7.4 kernel carries
-  the ABM fix.
+  the ABM fix. Upstream tracking:
+  https://gitlab.freedesktop.org/drm/amd/-/issues/6111 (no fix merged as of
+  2026-12-03; 7.3.7 and 7.4-rc5 still affected).
