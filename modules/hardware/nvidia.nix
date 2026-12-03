@@ -44,7 +44,12 @@
 
         hardware = {
           nvidia = {
-            open = false;
+            # The proprietary module shares one RM stack across ACPI notify
+            # handlers. Since Linux 6.8 those handlers can run in parallel, so a
+            # charger/power event can corrupt the stack and oops in
+            # rm_acpi_notify (NVIDIA/open-gpu-kernel-modules#1627). The open
+            # module does not use alternate RM stacks and is not affected.
+            open = true;
             nvidiaSettings = false;
             powerManagement.enable = true;
             modesetting.enable = true;

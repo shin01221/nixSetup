@@ -148,3 +148,23 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
   the ABM fix. Upstream tracking:
   https://gitlab.freedesktop.org/drm/amd/-/issues/6111 (no fix merged as of
   2026-12-03; 7.3.7 and 7.4-rc5 still affected).
+
+## 2026-12-03 — `rm_acpi_notify` hard-locks: use the open NVIDIA modules
+
+- **Finding:** On `shin` the freezes were an oops in `rm_acpi_notify [nvidia]`
+  (`Workqueue: kacpi_notify acpi_os_execute_deferred`, `Trying to vfree() bad
+  address`), fired by charger/ACPI power events. Since Linux 6.8
+  (`e2ffcda16290`) ACPI `Notify()` handlers can run in parallel, but the
+  proprietary module gives all of them one shared RM stack with no lock. The
+  crash appeared with NVIDIA 620.73.04 on both 7.3.7 and 6.18.66; 615.71.09 on
+  7.2.9 had been stable for days.
+- **Why it matters:** It is a driver race, not a hardware fault or a kernel age
+  problem, so changing the kernel version does not help. The open kernel
+  modules do not use the alternate RM stack and are not affected
+  (NVIDIA/open-gpu-kernel-modules#1627).
+- **Prescription:** `hardware.nvidia.open = true` in
+  `modules/hardware/nvidia.nix`, keeping the 6.18 LTS pin for the AMD ABM
+  backlight regression. Turing+ (GTX 1650 Ti) is supported; NixOS enables GSP
+  automatically and the 620.73.04 open build matches kernel 6.18.66. If the
+  oops ever returns, check for a newer `nvidiaPackages` first instead of
+  downgrading the kernel.
