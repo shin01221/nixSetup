@@ -250,6 +250,25 @@ reads during activation. Pass `-b backup` for a one-off override. Home Manager
 26.11 exposes a declarative `home.backupFileExtension` option, but the host
 builder still sets the environment variable for standalone activation.
 
+## Known issues
+
+### Laptop backlight on kernel 7.3+ (Lenovo Legion 5 15ARH05)
+
+Kernels 7.3 and newer drop PWM backlight updates on this laptop. The BOE
+0x08DF panel reports a spurious OLED type, and the new AMD ABM code only
+enables the PWM path for LCD/MiniLED panels. Writing
+`/sys/class/backlight/amdgpu_bl*/brightness` succeeds, but the panel stays at
+full brightness and `actual_brightness` reads `65536`.
+
+As a workaround, `boot.kernelPackages` is pinned to the 6.18 LTS in
+`modules/system/baseline.nix`, with the matching NVIDIA driver in
+`modules/hardware/nvidia.nix`. Kernel 7.4-rc5 is still affected.
+
+**When to revert:** switch both back to `linuxPackages_latest` once a newer
+kernel fixes the ABM panel-type gate. Test by booting it with
+`amdgpu.backlight=0` and checking that `brightnesscontrol.sh d` actually dims
+the panel. Background: `.opencode/operator-notes.md` (2026-12-03).
+
 ## Cleaning Home Manager and the Nix store
 
 Automatic cleanup is configured already:

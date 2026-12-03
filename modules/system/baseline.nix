@@ -68,6 +68,9 @@
           # mismatch (see hardware/nvidia.nix). Stay on the 6.18 LTS instead of
           # linuxPackages_latest: 7.3 regressed PWM backlight on the Legion 5
           # panel by gating the ABM path on its misdetected OLED panel type.
+          # TODO: drop this pin (and the matching driver in hardware/nvidia.nix)
+          # once a newer kernel fixes the ABM panel-type gate; 7.4-rc5 is still
+          # affected. See "Known issues" in README.md.
           kernelPackages = pkgs.unstable.linuxPackages;
           kernelModules = [ "uvcvideo" ];
         };
