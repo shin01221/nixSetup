@@ -11,7 +11,6 @@
         hyprpicker
         nh
         wget
-        git
         killall
         lazygit
         bat
@@ -33,7 +32,6 @@
         eza
         fastfetch
         nitch
-        starship
         nixfmt
         blueman
         ffmpeg

@@ -64,12 +64,10 @@
           # tools/etc
           inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
           wget
-          git
           htop
           curl
           tree
           fastfetch
-          starship
           ffmpeg
           whois
           parted
@@ -82,13 +80,11 @@
           autojump
           compose2nix
           jq
-          tmux
           eza
           neovim
           vim
           python3
           zoxide
-          fish
         ];
 
         services = {
