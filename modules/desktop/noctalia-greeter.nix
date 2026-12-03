@@ -59,5 +59,36 @@
           };
         };
       };
+
+      # The greeter draws the avatar from AccountsService. Its default
+      # IconFile is ~/.face, which the greeter user cannot read because home
+      # directories are 0700. Push the same image Noctalia uses into
+      # AccountsService as the user themselves: the daemon copies it to
+      # /var/lib/AccountsService/icons/<user>, which the greeter can read.
+      # change-own-user-data is allowed without authentication, so no Polkit
+      # prompt is involved. AccountsService rejects icons over 1 MiB, hence
+      # the small repo copy.
+      systemd.services.noctalia-greeter-avatar = {
+        description = "Set the AccountsService avatar used by the greeter";
+        wantedBy = [ "graphical.target" ];
+        before = [ "greetd.service" ];
+        after = [ "accounts-daemon.service" ];
+        requires = [ "accounts-daemon.service" ];
+        serviceConfig = {
+          Type = "oneshot";
+          User = userName;
+          RemainAfterExit = true;
+        };
+        script = ''
+          busctl="${config.systemd.package}/bin/busctl"
+          userPath="$("$busctl" --system call \
+            org.freedesktop.Accounts /org/freedesktop/Accounts \
+            org.freedesktop.Accounts FindUserByName s "${userName}" \
+            | "${pkgs.coreutils}/bin/cut" -d'"' -f2)"
+          "$busctl" --system call org.freedesktop.Accounts "$userPath" \
+            org.freedesktop.Accounts.User SetIconFile s \
+            "${../../config/noctalia-greeter/avatar.png}"
+        '';
+      };
     };
 }
