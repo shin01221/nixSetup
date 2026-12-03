@@ -28,7 +28,6 @@
         unrar
         unstable.opencode
         wayscriber
-        gparted
         calibre
         qbittorrent
         kdePackages.kio-extras
