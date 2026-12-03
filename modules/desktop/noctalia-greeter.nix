@@ -50,8 +50,9 @@
           # restart along with it.
           appearance.power_buttons_position = "hidden";
 
-          # Fixed login wallpaper. A declarative wallpaper here wins over
-          # Noctalia's synced wallpaper, while palette sync still applies.
+          # Fixed login wallpaper (global fallback). Noctalia also syncs a
+          # per-output wallpaper, which wins over this one for every output it
+          # knows, so devices declare the per-connector entries as well.
           appearance.wallpaper = {
             path = "${../../config/noctalia-greeter/wallpaper.png}";
             fill_mode = "crop";

@@ -1,4 +1,7 @@
 { pkgs, homeDir, userName, ... }:
+let
+  greeterWallpaper = "${../../../config/noctalia-greeter/wallpaper.png}";
+in
 {
   hardware.cpu.amd.updateMicrocode = true;
 
@@ -35,6 +38,23 @@
   # without it the compositor splits the value on whitespace and reads the
   # identity as just "BOE".
   services.displayManager.noctalia-greeter.settings.output.scales = "BOE 0x08E8:1;eDP-2:1";
+
+  # Noctalia syncs a wallpaper per output into sync.toml, and the greeter
+  # prefers those per-output entries over the global appearance.wallpaper. So
+  # the fixed login wallpaper has to be declared per connector too, otherwise
+  # every wallpaper change on the desktop overwrites the login screen. The
+  # greeter sees the internal panel as eDP-2; eDP-1 is listed because the
+  # synced map also carries the desktop session's connector name.
+  services.displayManager.noctalia-greeter.settings.appearance.wallpapers = {
+    eDP-1 = {
+      path = greeterWallpaper;
+      fill_mode = "crop";
+    };
+    eDP-2 = {
+      path = greeterWallpaper;
+      fill_mode = "crop";
+    };
+  };
 
   age.identityPaths = [ "${homeDir}/.ssh/agenix_shin" ];
 
