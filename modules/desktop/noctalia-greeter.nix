@@ -41,6 +41,15 @@
           session.default = "Umbriel";
           user.default = userName;
 
+          # Hide the Noctalia brand logo on the login screen.
+          appearance.hide_logo = true;
+
+          # Hide the power controls entirely. Upstream has no option to drop
+          # only the "reboot to UEFI firmware setup" button (it is created
+          # whenever /sys/firmware/efi exists), so this removes shutdown and
+          # restart along with it.
+          appearance.power_buttons_position = "hidden";
+
           # Fixed login wallpaper. A declarative wallpaper here wins over
           # Noctalia's synced wallpaper, while palette sync still applies.
           appearance.wallpaper = {
