@@ -205,7 +205,7 @@ widget_order = [ "desktop-widget-0000000000000003", "desktop-widget-000000000000
         [desktop_widgets.widget.desktop-widget-0000000000000006.settings]
         background = true
         background_color = "surface"
-        background_opacity = 1.00
+        background_opacity = 0.92
         background_padding = 10
         background_radius = 12
         color = "on_surface"

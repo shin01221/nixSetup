@@ -2,6 +2,9 @@
 set -euo pipefail
 
 noctaliaConf="$HOME/.config/noctalia/noctalia-config.toml"
+# Noctalia persists runtime state (including the real desktop widget IDs and
+# their settings) here; it wins over noctalia-config.toml.
+noctaliaState="$HOME/.local/state/noctalia/settings.toml"
 niriOverride="$HOME/.config/niri/override.kdl"
 umbrielOverride="$HOME/.config/umbriel/override.toml"
 
@@ -37,7 +40,7 @@ detect_wm() {
 }
 
 noctalia_set_opacity() {
-    local bg="$1" capsule="$2"
+    local bg="$1" capsule="$2" card="$3"
     command -v noctalia >/dev/null 2>&1 || return 0
 
     local path
@@ -52,42 +55,53 @@ noctalia_set_opacity() {
 
     noctalia msg config-set bar.main.capsule_opacity "$capsule" >/dev/null 2>&1 || true
 
-    [ -f "$noctaliaConf" ] || return 0
-    while IFS= read -r widget; do
-        [ -n "$widget" ] || continue
-        noctalia msg config-set "widget.${widget}.capsule_opacity" "$capsule" >/dev/null 2>&1 || true
-    done < <(awk '
-    /^[[:space:]]*\[widget\./ {
-      name = $0
-      sub(/^[[:space:]]*\[widget\./, "", name)
-      sub(/\][[:space:]]*$/, "", name)
-      section = name
-      next
-    }
-    /^[[:space:]]*\[/ { section = "" }
-    /^[[:space:]]*capsule_opacity[[:space:]]*=/ && section != "" {
-      print section
-      section = ""
-    }
-  ' "$noctaliaConf")
+    if [ -f "$noctaliaConf" ]; then
+        while IFS= read -r widget; do
+            [ -n "$widget" ] || continue
+            noctalia msg config-set "widget.${widget}.capsule_opacity" "$capsule" >/dev/null 2>&1 || true
+        done < <(awk '
+        /^[[:space:]]*\[widget\./ {
+          name = $0
+          sub(/^[[:space:]]*\[widget\./, "", name)
+          sub(/\][[:space:]]*$/, "", name)
+          section = name
+          next
+        }
+        /^[[:space:]]*\[/ { section = "" }
+        /^[[:space:]]*capsule_opacity[[:space:]]*=/ && section != "" {
+          print section
+          section = ""
+        }
+      ' "$noctaliaConf")
+    fi
 
-    while IFS= read -r widget; do
-        [ -n "$widget" ] || continue
-        noctalia msg config-set "desktop_widgets.widget.${widget}.settings.background_opacity" "$bg" >/dev/null 2>&1 || true
-    done < <(awk '
-    /^[[:space:]]*\[desktop_widgets\.widget\.[^]]+\.settings\][[:space:]]*$/ {
-      name = $0
-      sub(/^[[:space:]]*\[desktop_widgets\.widget\./, "", name)
-      sub(/\.settings\][[:space:]]*$/, "", name)
-      section = name
-      next
-    }
-    /^[[:space:]]*\[/ { section = "" }
-    /^[[:space:]]*background_opacity[[:space:]]*=/ && section != "" {
-      print section
-      section = ""
-    }
-  ' "$noctaliaConf")
+    # Desktop widget cards (e.g. media_player) keep more of their background
+    # than the shell capsules so text stays readable, but still let the blur
+    # through. Read the state file, not the config: Noctalia migrates widgets
+    # to new IDs per output, so the config file's IDs can be stale.
+    local widget_file=""
+    if [ -f "$noctaliaState" ]; then
+        widget_file="$noctaliaState"
+    elif [ -f "$noctaliaConf" ]; then
+        widget_file="$noctaliaConf"
+    fi
+    if [ -n "$widget_file" ]; then
+        while IFS= read -r widget; do
+            [ -n "$widget" ] || continue
+            noctalia msg config-set "desktop_widgets.widget.${widget}.settings.background_opacity" "$card" >/dev/null 2>&1 || true
+        done < <(awk '
+        /^[[:space:]]*\[desktop_widgets\.widget\./ {
+          name = $0
+          sub(/^[[:space:]]*\[desktop_widgets\.widget\./, "", name)
+          sub(/\.settings\][[:space:]]*$/, "", name)
+          sub(/\][[:space:]]*$/, "", name)
+          if (name != "" && !(name in seen)) {
+            seen[name] = 1
+            print name
+          }
+        }
+      ' "$widget_file")
+    fi
 }
 
 ensure_umbriel_override() {
@@ -126,11 +140,11 @@ EOF
 toggle_niri() {
     if rg -q '^\s*//\s*include\s+"transparency\.kdl"' "$niriOverride"; then
         sd '^\s*//\s*include\s+"transparency\.kdl".*' 'include "transparency.kdl"' "$niriOverride"
-        noctalia_set_opacity 1.00 1.00
+        noctalia_set_opacity 1.00 1.00 1.00
         notify "Transparency off" "Niri windows and shell are opaque."
     else
         sd '^\s*include\s+"transparency\.kdl".*' '// include "transparency.kdl"' "$niriOverride"
-        noctalia_set_opacity 0.95 0.50
+        noctalia_set_opacity 0.95 0.50 0.92
         notify "Transparency on" "Niri windows and shell are translucent."
     fi
 }
@@ -141,12 +155,12 @@ toggle_umbriel() {
     if rg -q '^\s*"~/.config/umbriel/transparency\.toml"' "$umbrielOverride"; then
         sd '^(\s*)("~/.config/umbriel/transparency\.toml".*)' '${1}# ${2}' "$umbrielOverride"
         sd '^(\s*)#\s*("~/.config/umbriel/solid\.toml".*)' '${1}${2}' "$umbrielOverride"
-        noctalia_set_opacity 1.00 1.00
+        noctalia_set_opacity 1.00 1.00 1.00
         notify "Transparency off" "Umbriel windows and shell are opaque."
     else
         sd '^(\s*)#\s*("~/.config/umbriel/transparency\.toml".*)' '${1}${2}' "$umbrielOverride"
         sd '^(\s*)("~/.config/umbriel/solid\.toml".*)' '${1}# ${2}' "$umbrielOverride"
-        noctalia_set_opacity 0.95 0.50
+        noctalia_set_opacity 0.95 0.50 0.92
         notify "Transparency on" "Umbriel windows and shell are translucent."
     fi
 }
