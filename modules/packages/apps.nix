@@ -12,7 +12,6 @@
         evtest
         kdePackages.dolphin.out
         kdePackages.qtsvg
-        thunar
         vlc
         pear-desktop
         ff2mpv-rust
