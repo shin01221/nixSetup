@@ -514,6 +514,12 @@ blur_optimized = false
 [[layer_rule]]
 match.namespace = 'noctalia-desktop-widget-media_player.*'
 blur = true
+# 0.01 only drops fully transparent pixels, so a card drawn at ~50% alpha
+# still gets its blur. Higher thresholds discard blur wherever the card is
+# translucent, which is everywhere it matters.
+blur_ignore_alpha = 0.01
+# The widget only ever sits over the wallpaper, so the cached optimized blur
+# is enough and costs nothing per frame.
 blur_optimized = true
 
 [[layer_rule]]
@@ -521,6 +527,7 @@ match.namespace = "^noctalia-bar-.*"
 blur = true
 blur_ignore_alpha = 0.9
 blur_popups = true
+blur_optimized = true
 
 [[layer_rule]]
 match.namespace = "(^noctalia-osd.*)|(noctalia-notification.*)"
@@ -536,12 +543,6 @@ blur_popups = true
 
 [[layer_rule]]
 match.namespace = "^noctalia-dock.*"
-blur = true
-blur_ignore_alpha = 0.9
-blur_popups = true
-
-[[layer_rule]]
-match.namespace = "noctalia-desktop-widget-media_player.*"
 blur = true
 blur_ignore_alpha = 0.9
 blur_popups = true
