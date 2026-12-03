@@ -1,7 +1,7 @@
 { ... }:
 {
   flake.modules.homeManager.scripts =
-    { pkgs, lib, hostFeatures, ... }:
+    { pkgs, hostFeatures, ... }:
     let
       wm =
         if builtins.elem "umbriel" hostFeatures then
@@ -22,22 +22,10 @@
       };
     in
     {
+      # No systemd unit: power-toggle is run manually (`power-toggle
+      # on|off|auto|toggle`). It is installed whenever the compositor supports
+      # the toggles, but nothing applies them automatically.
       home.packages = [ scripts ];
-
-      systemd.user.services.power-toggle = lib.mkIf enablePowerToggle {
-        Unit = {
-          Description = "Toggle compositor animations and blur based on AC power";
-          After = [ "graphical-session.target" ];
-          PartOf = [ "graphical-session.target" ];
-          StartLimitIntervalSec = 0;
-        };
-        Service = {
-          ExecStart = "${scripts}/bin/power-toggle watch";
-          Restart = "always";
-          RestartSec = 10;
-        };
-        Install.WantedBy = [ "graphical-session.target" ];
-      };
     }
   ;
 }
