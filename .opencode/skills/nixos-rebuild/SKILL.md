@@ -9,8 +9,8 @@ description: Safe validation and rebuild workflow for this repository's shin and
 
 | Flake attribute | Host | Channel | Notes |
 | --- | --- | --- | --- |
-| `.#shin` | laptop/workstation | nixpkgs-stable 26.05 + `pkgsUnstable` overlay | standalone Home Manager, agenix |
-| `.#node1` | server | nixpkgs-stable 26.05 | disko + agenix, `server.baseline` |
+| `.#shin` | laptop/workstation | nixpkgs-stable 26.11 + `pkgsUnstable` overlay | standalone Home Manager, agenix |
+| `.#node1` | server | nixpkgs-stable 26.11 | disko + agenix, `server.baseline` |
 
 The flake attribute is the host key, not `networking.hostName`. The laptop sets
 `networking.hostName = "nixos"` but must still be built as `.#shin`.

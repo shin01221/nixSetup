@@ -26,7 +26,7 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
 
 ## 2026-11-27 — Two nixpkgs channels
 
-- **Finding:** Both hosts build on nixpkgs-stable 26.05 via `mkHost` and
+- **Finding:** Both hosts build on nixpkgs-stable via `mkHost` and
   `mkHome`. `shin` sets `withUnstable = true` and receives an extra
   `pkgsUnstable` exposed as `pkgs.unstable`; `node1` leaves it false.
 - **Why it matters:** Referencing `pkgsUnstable` in a server module fails
@@ -86,8 +86,8 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
   `nix build .#homeConfigurations.<host>.activationPackage`. Hand
   `home-manager switch` to the user. `useGlobalPkgs`, `useUserPackages`, and
   `backupFileExtension` are NixOS-side options and no longer apply. Home Manager
-  26.05 also lacks the standalone `home.backupFileExtension` option, so
-  `mkHost` sets `HOME_MANAGER_BACKUP_EXT=backup` system-wide; standalone
+  26.11 does expose the standalone `home.backupFileExtension` option, but
+  `mkHost` still sets `HOME_MANAGER_BACKUP_EXT=backup` system-wide; standalone
   activation then renames conflicting files with a `.backup` suffix.
   `home-manager switch -b backup` still works as a one-off override.
 
@@ -107,3 +107,41 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
   `config/plugins/<group>/` and add them to that group's `default.nix`. Use
   `groups` for whole features and `plugins`/`lspServers` for one-off overrides.
   Server hosts can rely on `server = true` (or set `minimal = true` directly).
+
+## 2026-12-03 — hadolint disabled after 26.11
+
+- **Finding:** After moving to nixpkgs 26.11 (GHC 9.12), `hadolint` 2.15.1 no
+  longer builds. `spdx` 1.1.0.1 rejects Cabal-syntax 3.14, and
+  `language-docker` 16.0.0 rejects `time` 1.12. Both stable and unstable are
+  affected.
+- **Why it matters:** nixvim's docker linter pulled `pkgs.hadolint` into the
+  system closure, so `nh os switch` failed on an unrelated transitive Haskell
+  package.
+- **Prescription:** hadolint is disabled in
+  `modules/dev/_nixvim/config/plugins/lang/docker.nix` (rest of the lint block
+  commented out). Re-enable it once nixpkgs bumps the broken dependencies.
+
+## 2026-12-03 — Legion 5 brightness broken on kernel 7.3 (real root cause)
+
+- **Finding:** On `shin` (Lenovo Legion 5 15ARH05, BOE 0x08DF panel) the panel
+  reports a spurious DPCD OLED bit, so `amdgpu_dm_set_panel_type()` sets
+  `link->panel_type = PANEL_TYPE_OLED` (visible via `drm_info` connector
+  property `panel_type = OLED`). Kernel 7.3's new `abm_feature_support()` only
+  returns `ABM_LCD_SUPPORT` for `PANEL_TYPE_LCD`/`PANEL_TYPE_MINILED`; on a
+  forced-PWM link it returns `ABM_FEATURE_NO_SUPPORT`, so
+  `dmub_abm_set_backlight_level_pwm_ex()` silently drops every update.
+  `brightness` accepts writes, `actual_brightness` sticks at `65536`, and the
+  panel stays at max. This is independent of the custom brightness curve that
+  7.3 also introduced: `dcdebugmask=0x40000` alone does not fix it.
+- **Why it matters:** There is no module parameter or `dcdebugmask` bit to
+  override `panel_type`; `amdgpu.backlight=0` only forces the PWM control type,
+  not the ABM feature gate. 7.2.x always returned `ABM_LCD_SUPPORT`, which is
+  why 7.2.9 worked. 7.4-rc5 still has the gate.
+- **Prescription:** Kernel is pinned to the prebuilt 6.18 LTS in
+  `modules/system/baseline.nix` (`pkgs.unstable.linuxPackages`, not
+  `linuxPackages_latest`), with NVIDIA from the same package set in
+  `modules/hardware/nvidia.nix` (vermagic must match). Keep
+  `amdgpu.backlight=0`; `dcdebugmask=0x40000` is harmless and keeps the mapping
+  linear. `brightnesscontrol.sh` and `power-toggle` auto-detect `amdgpu_bl*`
+  instead of hardcoding `amdgpu_bl1`. Revisit once a 7.3.y/7.4 kernel carries
+  the ABM fix.

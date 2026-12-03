@@ -2,7 +2,7 @@
 
 Personal NixOS configuration for two hosts:
 
-- `shin` — laptop/workstation (`devices/laptop/shin/`), nixpkgs-stable (26.05)
+- `shin` — laptop/workstation (`devices/laptop/shin/`), nixpkgs-stable (26.11)
   plus an `unstable` overlay (`pkgsUnstable`), standalone Home Manager.
 - `node1` — server (`devices/server/node1/`), nixpkgs-stable, disko + agenix.
 
@@ -88,7 +88,7 @@ home-manager switch --flake .#node1
 Manager. Use `nh home switch` for the user environment.
 
 If `home-manager` is not on `PATH`, bootstrap with
-`nix run github:nix-community/home-manager/release-26.05 -- switch --flake .#shin`.
+`nix run github:nix-community/home-manager/release-26.11 -- switch --flake .#shin`.
 Use `-b backup` (or `HOME_MANAGER_BACKUP_EXT=backup`) when existing files block
 activation.
 

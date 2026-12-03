@@ -27,7 +27,13 @@ noctaliaKeys=(
     notifications.background_opacity
 )
 
-backlight="${POWER_TOGGLE_BACKLIGHT:-amdgpu_bl1}"
+backlight="${POWER_TOGGLE_BACKLIGHT:-}"
+if [ -z "$backlight" ]; then
+    backlight=$(ls /sys/class/backlight 2>/dev/null | grep -m1 '^amdgpu_bl' || true)
+fi
+if [ -z "$backlight" ]; then
+    backlight=$(ls /sys/class/backlight 2>/dev/null | head -n1 || true)
+fi
 
 if command -v rg >/dev/null 2>&1; then
     GREP="rg"

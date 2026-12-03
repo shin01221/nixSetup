@@ -45,9 +45,9 @@
           dates = [ "weekly" ];
         };
 
-        services.journald.extraConfig = ''
-          SystemMaxUse=500M
-        '';
+        services.journald.settings.Journal = {
+          SystemMaxUse = "500M";
+        };
 
         time.timeZone = "Africa/Cairo";
 

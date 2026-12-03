@@ -243,11 +243,12 @@ Without `nh`, use `sudo nixos-rebuild switch --flake .#shin` and
 `home-manager switch --flake .#shin`.
 
 If `home-manager` is not on `PATH`, bootstrap with
-`nix run github:nix-community/home-manager/release-26.05 -- switch --flake .#shin`.
+`nix run github:nix-community/home-manager/release-26.11 -- switch --flake .#shin`.
 Conflicting files are renamed with a `.backup` suffix automatically: the host
 builder sets `HOME_MANAGER_BACKUP_EXT=backup`, which standalone Home Manager
 reads during activation. Pass `-b backup` for a one-off override. Home Manager
-26.05 does not expose a declarative `home.backupFileExtension` option.
+26.11 exposes a declarative `home.backupFileExtension` option, but the host
+builder still sets the environment variable for standalone activation.
 
 ## Cleaning Home Manager and the Nix store
 

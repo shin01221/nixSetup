@@ -48,6 +48,9 @@
       };
 
       home.activation.setup-spicetify = config.lib.dag.entryAfter [ "writeBoundary" ] ''
+        # Subshell so the up-to-date shortcut below cannot abort the whole
+        # activation script and skip later entries (zen mods, gcroot update).
+        (
         SPICE="${spicetify-bin}/bin/spicetify"
         SPOTIFY_STORE="${pkgs.spotify}/share/spotify"
         SPOTIFY_MUTABLE="$HOME/.local/share/spicetify/Spotify"
@@ -90,6 +93,7 @@
         ln -sf "$SPOTIFY_MUTABLE/spotify" "$HOME/.local/bin/spotify"
 
         echo "$NEW_STAMP" > "$STAMP"
+        )
       '';
     }
   ;

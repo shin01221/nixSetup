@@ -64,8 +64,11 @@
             efi.efiSysMountPoint = "/boot";
             timeout = 10;
           };
-          # kernel + nvidia must come from same nixpkgs to avoid vermagic mismatch; both pinned to unstable when nvidia is pulled from unstable (see hardware/nvidia.nix:10)
-          kernelPackages = pkgs.unstable.linuxPackages_latest;
+          # kernel + nvidia must come from the same nixpkgs to avoid a vermagic
+          # mismatch (see hardware/nvidia.nix). Stay on the 6.18 LTS instead of
+          # linuxPackages_latest: 7.3 regressed PWM backlight on the Legion 5
+          # panel by gating the ABM path on its misdetected OLED panel type.
+          kernelPackages = pkgs.unstable.linuxPackages;
           kernelModules = [ "uvcvideo" ];
         };
 

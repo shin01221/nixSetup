@@ -42,8 +42,8 @@ inputs.nixpkgs-stable.lib.nixosSystem {
     {
       networking.hostName = hostName;
 
-      # Home Manager 26.05 has no home.backupFileExtension option. Standalone
-      # Home Manager reads this environment variable during activation.
+      # Standalone Home Manager reads this environment variable during
+      # activation and renames conflicting files with a `.backup` suffix.
       environment.variables.HOME_MANAGER_BACKUP_EXT = lib.mkDefault "backup";
 
       nixpkgs.overlays = lib.optional withUnstable (final: prev: {

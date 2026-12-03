@@ -17,12 +17,23 @@ print_error() {
 EOF
 }
 
+# Pick the amdgpu backlight device (amdgpu_bl0, amdgpu_bl1, ...); fall back to
+# the first available backlight if amdgpu has none.
+backlight=$(ls /sys/class/backlight 2>/dev/null | grep -m1 '^amdgpu_bl' || true)
+if [ -z "$backlight" ]; then
+	backlight=$(ls /sys/class/backlight 2>/dev/null | head -n1 || true)
+fi
+if [ -z "$backlight" ]; then
+	echo "brightnesscontrol: no backlight device found" >&2
+	exit 1
+fi
+
 case "$1" in
 i | -i) # increase brightness
-	brightnessctl --device amdgpu_bl1 set +"$STEP"%
+	brightnessctl --device "$backlight" set +"$STEP"%
 	;;
 d | -d) # decrease brightness
-	brightnessctl --device amdgpu_bl1 set "$STEP"%-
+	brightnessctl --device "$backlight" set "$STEP"%-
 	;;
 *) # invalid usage
 	print_error
