@@ -3,28 +3,31 @@ let
   mkHost = import ../../../modules/flake/_mk-host.nix { inherit inputs; };
   mkHome = import ../../../modules/flake/_mk-home.nix { inherit inputs; };
 
-  nixosFeatures = [
-    "baseline"
-    "adblock"
-    "tools"
-    "dev"
-    "apps"
-    "luciole"
-    "nixvim"
-    "umbriel"
-    "yazi"
-    "virtualization"
-    "nvidia"
-    "games"
-    "network"
-    "security"
-    "services"
-    "system"
-    "memory"
-    "touchpad"
-    "sound"
-    "tlp"
-  ];
+  nixosFeatures =
+    [
+      "baseline"
+      "adblock"
+      "tools"
+      "dev"
+      "apps"
+      "luciole"
+      "nixvim"
+      "umbriel"
+      "yazi"
+      "virtualization"
+      "nvidia"
+      "games"
+      "network"
+      "security"
+      "services"
+      "system"
+      "memory"
+      "touchpad"
+      "sound"
+      "tlp"
+    ]
+    # The Noctalia greeter is the login screen for the Noctalia desktop.
+    ++ (if builtins.elem "noctalia" homeFeatures then [ "noctalia-greeter" ] else [ ]);
 
   homeFeatures = [
     "umbriel"

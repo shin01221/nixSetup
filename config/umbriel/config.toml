@@ -85,6 +85,12 @@ border_width = 2
 outer_border_width = 0
 corner_radius = 0
 
+[appearance.blur]
+# Foot and Ghostty bind ext-background-effect-v1 but leave the region empty
+# unless their own blur option is on, which makes them opt out of the window
+# rule. Ignore client requests so the blur rules stay in charge.
+client_requests = false
+
 [appearance.shadow]
 enabled = true
 softness = 20

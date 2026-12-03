@@ -2,19 +2,12 @@
 {
   flake.modules.nixos.umbriel =
     {
-      config,
       lib,
       pkgs,
       inputs,
       ...
     }:
     let
-      userName =
-        if config.workstation ? baseline && config.workstation.baseline ? userName then
-          config.workstation.baseline.userName
-        else
-          "shin";
-
       umbriel = inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.default;
       umbrielPortal =
         inputs.umbriel.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-umbriel;
@@ -81,20 +74,5 @@
         mpvpaper
         polkit_gnome
       ];
-
-      services.greetd = {
-        enable = true;
-        settings = {
-          default_session = {
-            command = "${pkgs.tuigreet}/bin/tuigreet --sessions /run/current-system/sw/share/wayland-sessions --cmd ${umbriel}/bin/start-umbriel";
-            user = "greeter";
-          };
-
-          initial_session = {
-            command = "${umbriel}/bin/start-umbriel";
-            user = userName;
-          };
-        };
-      };
     };
 }
