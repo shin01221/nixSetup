@@ -275,6 +275,38 @@ by booting with `amdgpu.backlight=0` and confirming that
 `brightnesscontrol.sh d` actually dims the panel. Background:
 `.opencode/operator-notes.md` (2026-12-03).
 
+### `rm_acpi_notify` oops with the proprietary NVIDIA module
+
+The proprietary module gives every ACPI `Notify()` handler one shared RM stack.
+Since Linux 6.8 (`e2ffcda16290`) those handlers can run in parallel on the
+`kacpi_notify` workqueue, so a burst of charger/power notifies overwrites the
+stack and oopses inside `rm_acpi_notify [nvidia]`. On this laptop it shows up as
+a freeze while the dGPU is runtime-suspended: with `panic_on_oops` the machine
+hangs, otherwise the driver stays wedged and the next suspend hangs in
+`nvidia-suspend`.
+
+`hardware.nvidia.open = true` in `modules/hardware/nvidia.nix` avoids it: the
+open module does not use alternate RM stacks (`sp` is `NULL` there). The open
+module supports Turing and newer, which covers this laptop's GTX 1650 Ti. This
+is a driver race, so a newer kernel does not fix it.
+
+Upstream:
+[NVIDIA/open-gpu-kernel-modules#1627](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1627).
+As of 2026-12-04 the only fix is that open, unmerged PR (allocate an RM stack per
+handler call); no released proprietary driver includes it. It reproduces on
+620.85.02 (current production branch, released 2026-12-01) and was also seen on
+580.178.04, 610.57.04 and 620.73.04.
+
+**When to revisit:** only if a future GPU or feature needs the proprietary
+module. Once the PR is merged and shipped in a release, check the R620/R630
+changelog, set `open = false`, rebuild, then toggle AC power (or write
+`/sys/firmware/acpi/platform_profile` on machines that expose it) a few times
+with the dGPU suspended while watching `dmesg` for `rm_acpi_notify`. Until then
+the escape hatches are the mutex workaround in forum thread
+[385856](https://forums.developer.nvidia.com/t/385856) or applying commit
+`de928e1` to `nv-acpi.c` through an `.overrideAttrs` patch. Background:
+`.opencode/operator-notes.md` (2026-12-03).
+
 ## Cleaning Home Manager and the Nix store
 
 Automatic cleanup is configured already:

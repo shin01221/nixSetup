@@ -168,3 +168,8 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
   automatically and the 620.73.04 open build matches kernel 6.18.66. If the
   oops ever returns, check for a newer `nvidiaPackages` first instead of
   downgrading the kernel.
+- **Status (2026-12-04):** still unfixed in 620.85.02, the current production
+  branch. The fix exists only as unmerged PR #1627 (per-call RM stack, commit
+  `de928e1`, 40/40 D3cold profile changes clean on 620.85.02 proprietary).
+  Re-check that PR and the driver changelog before ever setting `open = false`.
+  Durable write-up lives in README.md, "Known issues" → `rm_acpi_notify` oops.

@@ -49,6 +49,11 @@
             # charger/power event can corrupt the stack and oops in
             # rm_acpi_notify (NVIDIA/open-gpu-kernel-modules#1627). The open
             # module does not use alternate RM stacks and is not affected.
+            #
+            # Still unfixed as of 620.85.02 (2026-12-04): the fix exists only as
+            # unmerged PR #1627, and no released proprietary driver has it. This
+            # is a driver race, not a kernel-version problem. See "Known issues"
+            # in README.md before switching back to the proprietary module.
             open = true;
             nvidiaSettings = false;
             powerManagement.enable = true;
