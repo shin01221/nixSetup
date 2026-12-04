@@ -25,7 +25,16 @@
       # No systemd unit: power-toggle is run manually (`power-toggle
       # on|off|auto|toggle`). It is installed whenever the compositor supports
       # the toggles, but nothing applies them automatically.
-      home.packages = [ scripts ];
+      #
+      # Home Manager is standalone, so power-toggle's refresh switch needs its
+      # own tools here: wlr-randr applies the 60 Hz custom mode and jq parses
+      # the current output state.
+      home.packages =
+        [ scripts ]
+        ++ pkgs.lib.optionals enablePowerToggle [
+          pkgs.wlr-randr
+          pkgs.jq
+        ];
     }
   ;
 }

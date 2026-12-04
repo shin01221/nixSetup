@@ -15,6 +15,7 @@ stateDir="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/power-toggle-$(id -u)"
 modeFile="$stateDir/mode"
 activeFile="$stateDir/active"
 transparencyState="$stateDir/transparency"
+refreshState="$stateDir/refresh"
 persistDir="${XDG_STATE_HOME:-$HOME/.local/state}/power-toggle"
 noctaliaState="$persistDir/noctalia.state"
 
@@ -125,6 +126,65 @@ set_brightness() {
     if have brightnessctl; then
         brightnessctl --device "$backlight" set "$value" >/dev/null 2>&1 || true
     fi
+}
+
+# The laptop panel advertises only 120 Hz modes (its EDID has a single
+# 1920x1080@120 timing), so a 60 Hz mode has to be staged as a custom mode.
+# `umbriel config set output.<name>.mode` cannot express that: a configured
+# refresh selects the closest advertised mode. wlr-randr speaks the
+# wlr-output-management protocol, which Umbriel implements and applies live.
+#
+# This is safe for the panel: wlroots derives custom modes from VESA CVT
+# standard timings (libdisplay-info, reduced blanking off), never arbitrary
+# timings, and this panel's EDID sets the EDID 1.4 continuous-frequency bit, so
+# it is rated for a refresh range. At 1920x1080@60 the CVT timing is 173.00 MHz
+# pixel clock / 67.16 kHz hsync / 1120 vtotal, all below the native 120 Hz
+# timing (310.47 MHz / 141.12 kHz / 1176 vtotal). Lowering refresh only lowers
+# the pixel clock and power draw; it cannot overdrive the panel.
+refresh_snapshot() {
+    wlr-randr --json 2>/dev/null | jq -r '
+        .[] | select(.enabled) |
+        (.modes | map(select(.current == true)) | .[0]) as $mode |
+        select($mode != null and $mode.refresh > 60) |
+        [.name, $mode.width, $mode.height, $mode.refresh,
+         (if $mode.preferred then 1 else 0 end)] | @tsv
+    '
+}
+
+refresh_state_save() {
+    have wlr-randr || return 0
+    have jq || return 0
+    [ -f "$refreshState" ] && return 0
+    local snapshot
+    snapshot=$(refresh_snapshot) || return 0
+    [ -n "$snapshot" ] || return 0
+    mkdir -p "$stateDir"
+    printf '%s\n' "$snapshot" >"$refreshState"
+}
+
+refresh_low() {
+    have wlr-randr || return 0
+    [ -f "$refreshState" ] || return 0
+    local name width height _refresh _preferred
+    while IFS=$'\t' read -r name width height _refresh _preferred; do
+        [ -n "$name" ] || continue
+        wlr-randr --output "$name" --custom-mode "${width}x${height}@60Hz" >/dev/null 2>&1 || true
+    done <"$refreshState"
+}
+
+refresh_restore() {
+    have wlr-randr || return 0
+    [ -f "$refreshState" ] || return 0
+    local name width height refresh preferred
+    while IFS=$'\t' read -r name width height refresh preferred; do
+        [ -n "$name" ] || continue
+        if [ "$preferred" = "1" ]; then
+            wlr-randr --output "$name" --preferred >/dev/null 2>&1 || true
+        else
+            wlr-randr --output "$name" --mode "${width}x${height}@${refresh}Hz" >/dev/null 2>&1 || true
+        fi
+    done <"$refreshState"
+    rm -f "$refreshState"
 }
 
 noctalia_conf_write() {
@@ -341,6 +401,9 @@ set_active() {
 
 apply_on() {
     resolve_wm
+    # Capture the current output modes before the compositor rewrites its
+    # config; the powersaver config replace reapplies the file's mode.
+    refresh_state_save
     set_brightness 30%
     noctalia_apply_on
     noctalia_conf_write
@@ -352,6 +415,7 @@ apply_on() {
         niri) niri_on ;;
         umbriel) umbriel_on ;;
     esac
+    refresh_low
     set_active on
     refresh_which_key
 }
@@ -366,6 +430,7 @@ apply_off() {
         niri) niri_off ;;
         umbriel) umbriel_off ;;
     esac
+    refresh_restore
     set_active off
     refresh_which_key
 }
