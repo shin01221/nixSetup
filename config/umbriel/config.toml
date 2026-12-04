@@ -157,8 +157,8 @@ cursor="singularity-cursor"
 "Mod+Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
 "Mod+Alt+Print" = { action = "spawn noctalia msg screenshot-fullscreen all", repeat = false }
 "Mod+Shift+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
-"Ctrl+Print" = { action = 'spawn mkdir -p /home/shin/Pictures/Screenshots && wayscrollshot -o /home/shin/Pictures/Screenshots/wayscrollshot-$(date +%Y-%m-%d_%H-%M-%S).png', repeat = false }
-"Ctrl+Shift+Print" = { action = 'spawn mkdir -p /home/shin/Pictures/Screenshots && wayscrollshot -o /tmp/wss.png && swappy -f /tmp/wss.png -o /home/shin/Pictures/Screenshots/wayscrollshot-$(date +%Y-%m-%d_%H-%M-%S).png; rm -f /tmp/wss.png', repeat = false }
+"Ctrl+Print" = { action = 'spawn mkdir -p "$HOME/Pictures/Screenshots" && wayscrollshot -o "$HOME/Pictures/Screenshots/wayscrollshot-$(date +%Y-%m-%d_%H-%M-%S).png"', repeat = false }
+"Ctrl+Shift+Print" = { action = 'spawn mkdir -p "$HOME/Pictures/Screenshots" && wayscrollshot -o /tmp/wss.png && swappy -f /tmp/wss.png -o "$HOME/Pictures/Screenshots/wayscrollshot-$(date +%Y-%m-%d_%H-%M-%S).png"; rm -f /tmp/wss.png', repeat = false }
 "Mod+F1" = { action = "spawn pkill -SIGUSR1 wayscriber", repeat = false }
 "Mod+Equal" = { action = "spawn noctalia msg volume-up 5" }
 "Mod+Minus" = { action = "spawn noctalia msg volume-down 5" }
