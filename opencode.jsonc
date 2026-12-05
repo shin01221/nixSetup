@@ -2,18 +2,34 @@
   "$schema": "https://opencode.ai/config.json",
   "instructions": ["AGENTS.md"],
   "mcp": {
-    // mcp-nixos exposes NixOS, nixpkgs, and Home Manager option search.
-    // `uv` is declared in modules/packages/dev.nix; after a rebuild
-    // `uvx` is used directly. Until then, fall back to running uv via Nix.
-    "nixos": {
-      "type": "local",
-      "command": [
-        "bash",
-        "-lc",
-        "if command -v uvx >/dev/null 2>&1; then exec uvx mcp-nixos; else exec nix run nixpkgs#uv -- tool run mcp-nixos; fi"
-      ],
-      "timeout": {
-        "startup": 180000
+    "servers": {
+      // mcp-nixos exposes NixOS, nixpkgs, and Home Manager option search.
+      // `uv` is declared in modules/packages/dev.nix; after a rebuild
+      // `uvx` is used directly. Until then, fall back to running uv via Nix.
+      "nixos": {
+        "type": "local",
+        "command": [
+          "bash",
+          "-lc",
+          "if command -v uvx >/dev/null 2>&1; then exec uvx mcp-nixos; else exec nix run nixpkgs#uv -- tool run mcp-nixos; fi"
+        ],
+        // The ISP blackholes the Netlify edge IPs that search.nixos.org
+        // resolves to. Privoxy (services.privoxy, enabled by
+        // workstation.network.torProxy) forwards the domains in
+        // lib/tor-sites.nix through Tor and everything else directly.
+        "environment": {
+          "HTTPS_PROXY": "http://127.0.0.1:8118",
+          "HTTP_PROXY": "http://127.0.0.1:8118",
+          "ALL_PROXY": "http://127.0.0.1:8118",
+          "NO_PROXY": "localhost,127.0.0.1,::1"
+        },
+        // First run downloads the package from PyPI through uv.
+        "timeout": {
+          "startup": 180000
+        },
+        // mcp-nixos predates the 2026-07-28 protocol revision and answers
+        // `server/discover` with "Method not found". Skip the probe.
+        "protocol": "legacy"
       }
     }
   },
