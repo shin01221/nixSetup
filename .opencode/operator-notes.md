@@ -195,3 +195,87 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
   `http://127.0.0.1:8118` (`services.privoxy`). Add newly blocked hosts to
   `lib/tor-sites.nix` only. Privoxy needs a system rebuild; the PAC needs a
   Home Manager switch.
+
+## 2026-12-05 — nix-agent install and the fastmcp revision pin
+
+- **Dependency trap:** `nix-agent` 0.15.0 builds against
+  `python3Packages.fastmcp`, and both `nixpkgs-stable` (`ddb397f`) and
+  `nixpkgs-unstable` (`c5553051`) at this point mark
+  `python3.14-fastmcp-slim-3.4.7` as `meta.broken`. That makes the whole
+  `nixosConfiguration` unevaluable with "Refusing to evaluate package
+  'python3.14-fastmcp-slim-3.4.7' ... because it has problems". Setting
+  `nix-agent.inputs.nixpkgs.follows` to either local channel reproduces it.
+- **Prescription:** keep `nix-agent` pinned to the nixpkgs revision its
+  upstream `flake.lock` was tested with:
+  `github:NixOS/nixpkgs/0bb7ec54c8483066ec9d7720e780a5caa71f8612`
+  (2026-07-08, fastmcp 3.3.1, Python 3.13). Do not replace that with a
+  `follows` until the local channels stop marking `fastmcp-slim` broken.
+  Re-check before bumping `nix-agent`.
+- **Wiring:** `modules/system/nix-agent.nix` is the `nix-agent` NixOS feature;
+  `devices/laptop/shin/default.nix` adds `"nix-agent"` to `nixosFeatures` and
+  `inputs.nix-agent.nixosModules.default` to `extraModules`. The MCP server is
+  registered in the global `~/.config/opencode/opencode.jsonc`
+  (`mcp.servers.nix-agent`), and the companion skills are installed under
+  `~/.config/opencode/skills/`.
+- **`privilegedAutomation`:** emits `security.sudo.extraRules` for
+  `programs.nix-agent.privilegedAutomation.user` with `NOPASSWD` on
+  `nixos-rebuild switch --rollback`, `nix-env --switch-generation *`,
+  `switch-to-configuration switch`, and (when `flake` is pinned)
+  `nixos-rebuild dry-activate|switch --flake /home/shin/nixos#shin*`. It is
+  what lets MCP `check("dry-activate")`, `switch`, and `generations` run
+  non-interactively; it never wildcards `/nix/store/*/switch-to-configuration`.
+- **Pin the flake attribute, not just the directory:** nix-agent falls back to
+  `socket.gethostname()` when `flake_uri` has no `#attr`, and this laptop's
+  `networking.hostName` is `nixos` while the flake output is
+  `nixosConfigurations.shin`. Pin `flake = "${homeDir}/nixos#${userName}"`
+  (both hosts use `userName` as the flake key) or every call returns
+  `unknown_host` with `hosts = [ "node1" "shin" ]`. The wrapper's `--set`
+  overrides any `NIX_AGENT_FLAKE` supplied through the MCP `environment`, so
+  fixing it in the module and switching is the only durable fix.
+- **Measured (2026-12-05):** idle server `~88 MiB` RSS, 3-4 threads, 0% CPU;
+  fast calls `generations` 150 ms, `eval_config`/`locate_option` ~1.5 s;
+  `build` returns a `job_id` in ~20 ms and polls in ~5 ms; `diff` ~41 s and
+  `dry-build` ~34 s are spent in Nix, not the server (server ~0.1% of one
+  core during a diff). `check("lint")` is repo-wide and took ~19 s.
+- **Home Manager mode:** HM here is standalone
+  (`flake.homeConfigurations.<host>`). Use `mode="home-manager"` for `home/`
+  changes; `mode="nixos"` would eval the wrong config. With the flake pinned
+  as `/home/shin/nixos#shin`, HM mode resolves
+  `homeConfigurations.shin` (verified: `programs.umbriel.enable`,
+  `home.stateVersion`, `programs.fish.enable` all evaluate).
+- **No MCP switching:** the upstream nix-agent skill defaults to
+  `diff()` then `switch()` without asking. That is overridden in `AGENTS.md`:
+  switches are explicit and use the resolved nix command
+  (`sudo -n "$(realpath "$(command -v nixos-rebuild)")" switch --flake
+  /home/shin/nixos#shin`; `home-manager switch` for standalone HM). `nh` is not
+  used because it invokes the `/run/current-system` wrapper path, which the
+  narrowed NOPASSWD rules do not match, so it prompts for a password. The
+  global OpenCode config hard-denies `nix-agent_switch`, so the tool
+  disappears from the catalog; activation cannot happen through MCP.
+  `generations(action="rollback")` is still allowed at the tool level but the
+  same explicit-request rule applies.
+- **Sudoers `#` trap (cost a broken generation):** `#` starts a comment in
+  sudoers. With `programs.nix-agent.flake = "/home/shin/nixos#shin"`, the
+  module-generated rule was truncated to `--flake /home/shin/nixos` and
+  stopped matching, so `sudo -n` asked for a password. The feature module now
+  re-adds the two flake rules with `\#` escaped
+  (`modules/system/nix-agent.nix`); `cvtsudoers` confirms the escaped pattern
+  survives parsing. Keep that block when changing the pin. Escape any future
+  sudoers command containing `#`.
+- **Rollback path when sudoers is already broken:** the narrow rules still
+  allow generation switching. `nixos-rebuild switch --rollback` does *not*
+  work under `sudo -n` from an agent shell: it evaluates `<nixpkgs/nixos>` and
+  fails with `file 'nixos-config' was not found in the Nix search path`. Use
+  the two narrower rules instead:
+  `sudo -n /nix/store/*-nix-*/bin/nix-env -p /nix/var/nix/profiles/system
+  --switch-generation <n>`, then
+  `sudo -n /nix/var/nix/profiles/system/bin/switch-to-configuration switch`.
+  That restored the forward switch without a password. Verified 2026-12-05:
+  the escaped rule now makes `sudo -n ... dry-activate --flake
+  /home/shin/nixos#shin` return exit 0, and the wrapper supplies the same pin,
+  so MCP calls need no explicit `flake_uri`.
+- **Reviving a killed MCP server:** `opencode reload` re-reads config and
+  reconnects MCP servers; it is enough after killing the nix-agent child. A
+  full `opencode service restart` is unnecessary. On reconnect the server
+  briefly emits `server/discover` pydantic errors in the log but settles to
+  `connected`.

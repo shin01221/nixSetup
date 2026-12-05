@@ -55,15 +55,18 @@ nix flake check
 nixos-rebuild build --flake .#shin
 nixos-rebuild build --flake .#node1
 
-# Apply — prefer nh. These need root. Hand the exact command to the user to run.
-nh os switch .#shin
-nh os boot .#shin
-nh os switch .#node1
+# Apply. Only run when the user explicitly asks to switch.
+# The nix-agent NOPASSWD rules match the resolved nixos-rebuild store path,
+# so this form runs without a password prompt. Do not use `nh` for
+# agent-driven switches: it invokes the /run/current-system wrapper path,
+# which the narrowed rules do not match.
+NIXOS_REBUILD="$(realpath "$(command -v nixos-rebuild)")"
+sudo -n "$NIXOS_REBUILD" switch --flake /home/shin/nixos#shin
+sudo -n "$NIXOS_REBUILD" dry-activate --flake /home/shin/nixos#shin
+sudo -n "$NIXOS_REBUILD" switch --flake /home/shin/nixos#node1
 
-# Equivalent without nh
-sudo nixos-rebuild switch --flake .#shin
+# Boot is not covered by the NOPASSWD rules; hand it to the user.
 sudo nixos-rebuild boot --flake .#shin
-sudo nixos-rebuild switch --flake .#node1
 ```
 
 Home Manager is standalone. Build it with:
@@ -73,29 +76,28 @@ nix build .#homeConfigurations.shin.activationPackage
 nix build .#homeConfigurations.node1.activationPackage
 ```
 
-Hand activation to the user:
+Activate it only when the user explicitly asks. Standalone Home Manager runs
+as the normal user, so no sudo is involved:
 
 ```bash
-nh home switch . -c shin
-nh home switch . -c node1
-
-# Equivalent without nh
-home-manager switch --flake .#shin
-home-manager switch --flake .#node1
+home-manager switch --flake /home/shin/nixos#shin
+home-manager switch --flake /home/shin/nixos#node1
 ```
 
-`nh os switch` builds only the NixOS system; it does not build standalone Home
-Manager. Use `nh home switch` for the user environment.
+`nixos-rebuild` does not build standalone Home Manager. Use
+`home-manager switch` for the user environment.
 
 If `home-manager` is not on `PATH`, bootstrap with
-`nix run github:nix-community/home-manager/release-26.11 -- switch --flake .#shin`.
+`nix run github:nix-community/home-manager/release-26.11 -- switch --flake /home/shin/nixos#shin`.
 Use `-b backup` (or `HOME_MANAGER_BACKUP_EXT=backup`) when existing files block
 activation.
 
 Agents may run `nix flake check`, `nix build`, `nix eval`, `nix-instantiate`, and
-`nixos-rebuild build`/`dry-build` as the normal user. Do not type a sudo password,
-ask the user for one, or pipe credentials through stdin. For `switch`/`boot`,
-give the user the exact command to run in their own terminal.
+`nixos-rebuild build`/`dry-build` as the normal user. With the nix-agent
+NOPASSWD rules, the agent may also run the resolved `nixos-rebuild`
+`dry-activate`/`switch` when the user explicitly asks. Do not type a sudo
+password, ask the user for one, or pipe credentials through stdin. `boot` and
+anything outside the narrowed rules are handed to the user.
 
 ## Editing rules
 
@@ -163,6 +165,34 @@ secrets, and do not weaken `.gitignore` entries for `secrets.fish`.
   (via `/learn`). Keep it free of secrets.
 - The agent tooling here is adapted from `neolectron/nixfiles`; that repo is
   available as the `neolectron-nixfiles` reference for comparison.
+
+### nix-agent
+
+- Home Manager is standalone (`flake.homeConfigurations.<host>`), not integrated
+  into NixOS. For anything under `home/` or any `home-manager.users.*` option,
+  call nix-agent with `mode="home-manager"`. Use the default `mode="nixos"` only
+  for `modules/`, `devices/`, and NixOS options.
+- Switching is user-initiated only. Never call the nix-agent MCP `switch` tool.
+  When the user explicitly asks for a switch, use the resolved nix command from
+  the Commands section:
+  - NixOS: `sudo -n "$(realpath "$(command -v nixos-rebuild)")" switch --flake /home/shin/nixos#shin`
+  - Home Manager: `home-manager switch --flake /home/shin/nixos#shin`
+  `nh` is not used for agent-driven switches: it invokes the
+  `/run/current-system` wrapper path, which the narrowed NOPASSWD rules do not
+  match, so it falls back to a password prompt.
+- `#` starts a comment in sudoers, so a rule ending in
+  `--flake /home/shin/nixos#shin` would be truncated at the `#`. The feature
+  module re-adds the two flake rules with `\#` escaped; do not remove that
+  `security.sudo.extraRules` block.
+- The upstream nix-agent skill says to switch after `diff()` by default. That
+  does not apply in this repo: stop at `diff()` and wait for an explicit
+  request. `build`, `diff`, `check`, `eval_config`, `locate_option`, and
+  `generations(action="list")` stay unprompted.
+- `generations(action="rollback")` activates a generation, so treat it like a
+  switch: only on an explicit request.
+- The wrapper pins `NIX_AGENT_FLAKE` to this flake with the host attribute
+  (`/home/shin/nixos#shin`); the flake key is the host name (`shin`/`node1`),
+  not `networking.hostName` (`nixos`).
 
 ## Commits
 
