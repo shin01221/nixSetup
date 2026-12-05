@@ -173,3 +173,25 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
   `de928e1`, 40/40 D3cold profile changes clean on 620.85.02 proprietary).
   Re-check that PR and the driver changelog before ever setting `open = false`.
   Durable write-up lives in README.md, "Known issues" → `rm_acpi_notify` oops.
+
+## 2026-12-05 — mcp-nixos, blocked Nix sites, and the Tor/Privoxy split
+
+- **Finding:** The repo already declared the `nixos` MCP server, but under the
+  V1 shape `mcp.nixos`. V2 only reads `mcp.servers.<name>`, so OpenCode
+  silently skipped it ("skipped malformed recognized value") and
+  `opencode mcp list` reported no servers. mcp-nixos 3.x also predates the
+  2026-07-28 MCP revision (it answers `server/discover` with "Method not
+  found"), so it needs `"protocol": "legacy"`.
+- **Why it matters:** `search.nixos.org` resolves to Netlify edge IPs the ISP
+  blackholes (both `35.157.26.135` and `63.176.8.218` time out; the same site
+  via Tor returns 200). NixHub (`search.devbox.sh`) rejects Tor exits with
+  403, so proxying *everything* through Tor breaks `nix(action="cache")` and
+  `nix_versions`.
+- **Prescription:** `lib/tor-sites.nix` is the single list of blackholed
+  domains. `modules/services/network.nix` enables `services.privoxy` when
+  `workstation.network.torProxy` is on and emits `forward-socks5t` rules for
+  that list (everything else stays direct); `home/_zen/policies.nix` feeds the
+  same list to the Zen PAC. `opencode.jsonc` points the MCP at
+  `http://127.0.0.1:8118` (`services.privoxy`). Add newly blocked hosts to
+  `lib/tor-sites.nix` only. Privoxy needs a system rebuild; the PAC needs a
+  Home Manager switch.
