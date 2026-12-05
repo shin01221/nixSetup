@@ -10,7 +10,9 @@
     }:
     let
       userName =
-        if config.workstation ? baseline then
+        if config ? server && config.server ? baseline then
+          config.server.baseline.userName
+        else if config ? workstation && config.workstation ? baseline then
           config.workstation.baseline.userName
         else
           config.workstation.ssh.userName;

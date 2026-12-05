@@ -223,6 +223,10 @@
           );
         in
         ''
+                # fisher shells out to curl, git, and tar; none are on the
+                # activation PATH by default.
+                export PATH=${lib.makeBinPath [ pkgs.curl pkgs.git pkgs.gnutar pkgs.gzip ]}:$PATH
+
                 ${hashUpdate "fish/completions/magick.sh.fish" magickSh}
                 ${hashUpdate "fish/completions/recent_files.sh.fish" recentFilesSh}
 

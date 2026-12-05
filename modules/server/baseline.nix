@@ -5,11 +5,16 @@
       config,
       lib,
       pkgs,
-      inputs,
       ...
     }:
     let
       userName = config.server.baseline.userName;
+
+      # When the nixvim feature is selected it installs the wrapped nvim (and
+      # vim/vi aliases). Installing plain neovim/vim here as well makes
+      # buildEnv pick whichever collides last, which left hosts with a vanilla
+      # nvim and no plugins.
+      nixvimEnabled = config.workstation.nixvim.enable or false;
     in
     {
       options.server.baseline = {
@@ -57,12 +62,8 @@
           keyMap = "us";
         };
 
-        programs.zsh.enable = true;
-        environment.pathsToLink = [ "/share/zsh" ];
-
         environment.systemPackages = with pkgs; [
           # tools/etc
-          inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
           wget
           htop
           curl
@@ -76,16 +77,12 @@
           pciutils
           file
           dig
-          oh-my-zsh
-          autojump
           compose2nix
           jq
           eza
-          neovim
-          vim
           python3
           zoxide
-        ];
+        ] ++ lib.optionals (!nixvimEnabled) [ neovim vim ];
 
         services = {
           tailscale.enable = true;
