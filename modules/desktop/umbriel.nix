@@ -20,6 +20,13 @@
       services.displayManager.sessionPackages = [ umbriel ];
       systemd.packages = [ umbriel ];
 
+      # umbriel.service is the graphical session. If its unit changes (e.g. an
+      # input update moves the package path), switch-to-configuration restarts
+      # it, which ends the session and logs the user out. NixOS has no
+      # `restartIfChanged` option for user services, so add the directive the
+      # switch tool reads as a drop-in.
+      systemd.user.services.umbriel.serviceConfig."X-RestartIfChanged" = "false";
+
       xdg.portal = {
         enable = lib.mkDefault true;
         extraPortals = [
