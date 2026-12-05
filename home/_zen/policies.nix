@@ -77,9 +77,11 @@ in
     SkipOnboarding = true;
   };
   Proxy = let
+    # Same list the NixOS Privoxy setup tunnels for CLI tools.
+    proxied = import ../../lib/tor-sites.nix;
     pacContent = ''
       function FindProxyForURL(url, host) {
-        var proxied = ["nix.dev", "protondb.com", "protonvpn.com", "proton.me", "protonmail.com", "protonstatus.com"];
+        var proxied = ${builtins.toJSON proxied};
         for (var i = 0; i < proxied.length; i++) {
           if (dnsDomainIs(host, proxied[i]) || host == proxied[i]) {
             return "SOCKS 127.0.0.1:9050";
