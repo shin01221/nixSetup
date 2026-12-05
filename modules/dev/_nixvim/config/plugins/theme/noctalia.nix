@@ -7,7 +7,24 @@
       local config_dir = vim.fn.stdpath("config")
       package.path = config_dir .. "/lua/?.lua;" .. config_dir .. "/lua/?/init.lua;" .. package.path
 
-      local enabled = true
+      -- The toggle survives restarts by storing the last choice in the state
+      -- dir (`:NoctaliaTheme off` used to only last for the current process).
+      local state_file = vim.fn.stdpath("state") .. "/noctalia-theme"
+
+      local function read_state()
+        local ok, lines = pcall(vim.fn.readfile, state_file)
+        if not ok then
+          return true
+        end
+        return lines[1] ~= "off"
+      end
+
+      local function write_state(on)
+        pcall(vim.fn.mkdir, vim.fn.stdpath("state"), "p")
+        pcall(vim.fn.writefile, { on and "on" or "off" }, state_file)
+      end
+
+      local enabled = read_state()
       local signal = vim.uv.new_signal()
 
       local function is_base16(name)
@@ -207,6 +224,7 @@
 
       local function enable()
         enabled = true
+        write_state(true)
         vim.g.noctalia_theme_enabled = true
         signal:start("sigusr1", vim.schedule_wrap(on_signal))
         apply()
@@ -214,6 +232,7 @@
 
       local function disable()
         enabled = false
+        write_state(false)
         vim.g.noctalia_theme_enabled = false
         signal:stop()
 
@@ -262,9 +281,13 @@
         desc = "Toggle the Noctalia dynamic Neovim theme",
       })
 
-      vim.g.noctalia_theme_enabled = true
-      signal:start("sigusr1", vim.schedule_wrap(on_signal))
-      apply()
+      if enabled then
+        vim.g.noctalia_theme_enabled = true
+        signal:start("sigusr1", vim.schedule_wrap(on_signal))
+        apply()
+      else
+        vim.g.noctalia_theme_enabled = false
+      end
     end
   '';
 }
