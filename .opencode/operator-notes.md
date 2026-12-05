@@ -217,13 +217,18 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
   registered in the global `~/.config/opencode/opencode.jsonc`
   (`mcp.servers.nix-agent`), and the companion skills are installed under
   `~/.config/opencode/skills/`.
-- **`privilegedAutomation`:** emits `security.sudo.extraRules` for
-  `programs.nix-agent.privilegedAutomation.user` with `NOPASSWD` on
-  `nixos-rebuild switch --rollback`, `nix-env --switch-generation *`,
-  `switch-to-configuration switch`, and (when `flake` is pinned)
-  `nixos-rebuild dry-activate|switch --flake /home/shin/nixos#shin*`. It is
-  what lets MCP `check("dry-activate")`, `switch`, and `generations` run
-  non-interactively; it never wildcards `/nix/store/*/switch-to-configuration`.
+- **Sudoers are written explicitly, not via `privilegedAutomation`:** the
+  option emits the same set, but its flake rules use a bare `#`
+  (`--flake /home/shin/nixos#shin*`), which sudoers treats as a comment and
+  truncates. `modules/system/nix-agent.nix` therefore sets
+  `security.sudo.extraRules` directly with all five commands:
+  `nixos-rebuild dry-activate|switch --flake /home/shin/nixos\#shin*`,
+  `nixos-rebuild switch --rollback`, `nix-env -p /nix/var/nix/profiles/system
+  --switch-generation *`, and `switch-to-configuration switch`. This keeps
+  `generations(action="rollback")` and the recovery path working, and never
+  wildcards `/nix/store/*/switch-to-configuration`. Do not re-enable
+  `privilegedAutomation` alongside it; that reintroduces the two dead
+  truncated rules.
 - **Pin the flake attribute, not just the directory:** nix-agent falls back to
   `socket.gethostname()` when `flake_uri` has no `#attr`, and this laptop's
   `networking.hostName` is `nixos` while the flake output is
