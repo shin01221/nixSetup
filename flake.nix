@@ -37,6 +37,14 @@
       inputs.nixpkgs.follows = "nixpkgs-stable";
     };
 
+    nix-agent = {
+      url = "github:JEFF7712/nix-agent";
+      # nix-agent needs a nixpkgs whose fastmcp is not marked broken; newer
+      # unstable marks fastmcp-slim broken. Pin the revision the upstream
+      # flake was tested against.
+      inputs.nixpkgs.url = "github:NixOS/nixpkgs/0bb7ec54c8483066ec9d7720e780a5caa71f8612";
+    };
+
     nixvim = {
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs-unstable";

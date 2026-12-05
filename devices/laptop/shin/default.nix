@@ -25,6 +25,7 @@ let
       "touchpad"
       "sound"
       "tlp"
+      "nix-agent"
     ]
     # The Noctalia greeter is the login screen for the Noctalia desktop.
     ++ (if builtins.elem "noctalia" homeFeatures then [ "noctalia-greeter" ] else [ ]);
@@ -63,6 +64,7 @@ in
     nixosModules = config.flake.modules.nixos;
     inherit nixosFeatures hostFeatures;
     extraModules = [
+      inputs.nix-agent.nixosModules.default
       ./hardware-configuration.nix
       ./host.nix
     ];
