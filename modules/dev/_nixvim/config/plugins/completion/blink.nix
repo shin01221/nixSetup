@@ -10,16 +10,18 @@
     ./blink-community-plugins.nix
   ];
 
-  extraPackages = lib.mkIf config.plugins.blink-cmp.enable (
-    with pkgs;
-    [
-      # blink-cmp-git
-      gh
-      # blink-cmp-dictionary
-      wordnet
-      glab
-    ]
-  );
+  extraPackages = lib.mkMerge [
+    # Only needed by the git source (gh/glab) and the dictionary source
+    # (wordnet). The minimal profile disables those plugins, so the packages
+    # should not be installed there either.
+    (lib.mkIf (config.plugins.blink-cmp.enable && config.plugins.blink-cmp-git.enable) [
+      pkgs.gh
+      pkgs.glab
+    ])
+    (lib.mkIf (config.plugins.blink-cmp.enable && config.plugins.blink-cmp-dictionary.enable) [
+      pkgs.wordnet
+    ])
+  ];
 
   extraPlugins = with pkgs.vimPlugins; [
     blink-cmp-conventional-commits
@@ -129,17 +131,27 @@
                   ellipsis = false;
                   text.__raw = ''
                     function(ctx)
-                      local kind_icon, _, _ = require('mini.icons').get('lsp', ctx.kind)
-                      -- Check for both nil and the default fallback icon
-                      if not kind_icon or kind_icon == '󰞋' then
-                        -- Use our configured kind_icons
-                        return require('blink.cmp.config').appearance.kind_icons[ctx.kind] or ""
+                      -- The minimal/server preset drops the whole `mini` group,
+                      -- so mini.icons is not always available. A bare require()
+                      -- here throws on every completion popup.
+                      local ok, mini_icons = pcall(require, 'mini.icons')
+                      if ok then
+                        local kind_icon = mini_icons.get('lsp', ctx.kind)
+                        -- Check for both nil and the default fallback icon
+                        if kind_icon and kind_icon ~= '󰞋' then
+                          return kind_icon
+                        end
                       end
-                      return kind_icon
+                      -- Use our configured kind_icons
+                      return require('blink.cmp.config').appearance.kind_icons[ctx.kind] or ""
                     end,
                     -- Optionally, you may also use the highlights from mini.icons
                     highlight = function(ctx)
-                      local _, hl, _ = require('mini.icons').get('lsp', ctx.kind)
+                      local ok, mini_icons = pcall(require, 'mini.icons')
+                      if not ok then
+                        return nil
+                      end
+                      local _, hl, _ = mini_icons.get('lsp', ctx.kind)
                       return hl
                     end
                   '';

@@ -75,10 +75,14 @@
       # action = "<cmd>Lspsaga hover_doc<CR>";
       action.__raw = ''
         function()
-          local winid = require("ufo").peekFoldedLinesUnderCursor()
-          if not winid then
-            vim.cmd("Lspsaga hover_doc")
+          local ok, ufo = pcall(require, "ufo")
+          if ok then
+            local winid = ufo.peekFoldedLinesUnderCursor()
+            if winid then
+              return
+            end
           end
+          vim.cmd("Lspsaga hover_doc")
         end
       '';
       options = {

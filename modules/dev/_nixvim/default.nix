@@ -4,6 +4,8 @@
   pkgs,
   inputs,
   isServer,
+  self,
+  hostAttr,
   ...
 }:
 let
@@ -76,7 +78,6 @@ let
     "lspExtras"
     "luasnip"
     "mini"
-    "snacks"
     "theme"
     "treesitterExtras"
     "ui"
@@ -181,10 +182,12 @@ in
 
     environment.systemPackages = with pkgs; [
       ripgrep
-      stylua
       shellcheck
       shfmt
       fd
+    ] ++ lib.optionals (!cfg.minimal) [
+      # Only useful with the full language profile.
+      stylua
       python3Packages.flake8
     ];
     environment.sessionVariables = {
@@ -209,8 +212,19 @@ in
             ./config/plugins/core
           ]
           ++ lib.concatMap (
-            name: lib.optional cfg.groups.${name} groupPaths.${name}
+            name:
+            lib.optional
+              (cfg.groups.${name} && !(cfg.minimal && name == "lang"))
+              groupPaths.${name}
           ) groupOrder
+          # A server only needs the language support it actually edits: Nix
+          # (nixd, statix, nixfmt, deadnix) and shell (bashls, shfmt). The full
+          # lang group would pull in clang-tools, eslint, prettier, ruff,
+          # stylua, yamlfmt and friends for languages that are disabled anyway.
+          ++ lib.optionals (cfg.groups.lang && cfg.minimal) [
+            ./config/plugins/lang/nix.nix
+            ./config/plugins/lang/shell.nix
+          ]
           ++ lib.optionals (!cfg.minimal) [
             ./config/plugins/lsp/devenv.nix
           ]
@@ -226,9 +240,73 @@ in
           enable = lib.mkForce enabled;
         }) cfg.lspServers;
       }
+      {
+        # nixd is the Nix language server. `nixpkgs.expr` gives it the package
+        # set, which is what makes `pkgs.` completion work; without it nixd
+        # only offers syntax-level help.
+        lsp.servers.nixd.config.settings.nixd.nixpkgs.expr = "import ${pkgs.path} { }";
+      }
+      (lib.mkIf (!cfg.minimal) {
+        # Option completion (`services.`, `workstation.`, HM `programs.`) needs
+        # nixd to evaluate the whole options tree, which peaks well above 1 GiB.
+        # That is fine on the workstation but OOMs the 3 GiB server VMs, so it
+        # stays in the full profile only.
+        lsp.servers.nixd.config.settings.nixd.options = {
+          nixos.expr = ''(builtins.getFlake "${self.outPath}").nixosConfigurations.${hostAttr}.options'';
+          home-manager.expr = ''(builtins.getFlake "${self.outPath}").homeConfigurations.${hostAttr}.options'';
+        };
+      })
       (lib.mkIf cfg.minimal {
         version.enableNixpkgsReleaseCheck = false;
         colorschemes.catppuccin.enable = lib.mkForce false;
+
+        # Markdown tooling belongs to the full profile: marksman, the typos
+        # spell LSP, the preview plugin, and the deno_fmt/markdownlint
+        # formatter/linter. deno is not installed on the servers anyway, so
+        # writing a .md file there just produced a formatter timeout.
+        lsp.servers.typos_lsp.enable = lib.mkForce false;
+
+        # Plugins that only make sense in the full desktop profile:
+        #  - treesitter: grammars are a large closure; fall back to regex hl
+        #  - gitsigns: no git gutter needed on a server
+        #  - nix-develop: flakes/direnv cover the server workflow
+        plugins = {
+          treesitter.enable = lib.mkForce false;
+          gitsigns.enable = lib.mkForce false;
+          nix-develop.enable = lib.mkForce false;
+        };
+
+        # Clipboard is OSC52 on servers (see below), so wl-clipboard is dead
+        # weight there.
+        clipboard.providers.wl-copy.enable = lib.mkForce false;
+
+        # Headless/VM terminals usually have no nerd font, so the custom sign
+        # glyphs in settings.nix render as unknown boxes. Use plain letters and
+        # show the diagnostic message inline instead.
+        extraConfigLua = lib.mkAfter ''
+          for name, letter in pairs({
+            DiagnosticSignError = "E",
+            DiagnosticSignWarn = "W",
+            DiagnosticSignInfo = "I",
+            DiagnosticSignHint = "H",
+          }) do
+            vim.fn.sign_define(name, { text = letter, texthl = name })
+          end
+
+          vim.diagnostic.config({
+            virtual_text = { spacing = 2, prefix = "" },
+            severity_sort = true,
+          })
+
+          -- A headless server has no Wayland/X11 session, so wl-copy/xclip
+          -- never register as clipboard providers. Fall back to OSC52.
+          local osc52 = require("vim.ui.clipboard.osc52")
+          vim.g.clipboard = {
+            name = "osc52",
+            copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+            paste = { ["+"] = osc52.paste("+"), ["*"] = osc52.paste("*") },
+          }
+        '';
       })
     ];
   };

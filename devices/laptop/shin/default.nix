@@ -59,6 +59,7 @@ in
 {
   flake.nixosConfigurations.shin = mkHost {
     hostName = "nixos";
+    hostAttr = "shin";
     userName = "shin";
     withUnstable = true;
     nixosModules = config.flake.modules.nixos;
@@ -72,6 +73,7 @@ in
 
   flake.homeConfigurations.shin = mkHome {
     hostName = "nixos";
+    hostAttr = "shin";
     userName = "shin";
     withUnstable = true;
     homeModules = config.flake.modules.homeManager;

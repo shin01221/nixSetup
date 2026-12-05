@@ -2,6 +2,8 @@
 {
   userName,
   hostName,
+  # Name of this host in `flake.homeConfigurations`. See `_mk-host.nix`.
+  hostAttr ? hostName,
   homeFeatures,
   hostFeatures ? homeFeatures,
   homeModules,
@@ -47,7 +49,7 @@ inputs.home-managerS.lib.homeManagerConfiguration {
   inherit pkgs;
 
   extraSpecialArgs = {
-    inherit inputs userName homeDir hostName isServer hostFeatures;
+    inherit inputs userName homeDir hostName hostAttr isServer hostFeatures;
     self = inputs.self;
   };
 

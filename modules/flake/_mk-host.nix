@@ -1,6 +1,10 @@
 { inputs }:
 {
   hostName,
+  # Name of this host in `flake.nixosConfigurations` / `flake.homeConfigurations`.
+  # Usually identical to `hostName`, but the laptop's flake attribute is `shin`
+  # while its `networking.hostName` is `nixos`.
+  hostAttr ? hostName,
   userName,
   nixosFeatures,
   hostFeatures ? nixosFeatures,
@@ -33,7 +37,7 @@ in
 inputs.nixpkgs-stable.lib.nixosSystem {
   system = "x86_64-linux";
   specialArgs = {
-    inherit inputs userName homeDir hostName;
+    inherit inputs userName homeDir hostName hostAttr;
     self = inputs.self;
     inherit hostFeatures isServer;
   };
