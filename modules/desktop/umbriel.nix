@@ -25,7 +25,17 @@
       # it, which ends the session and logs the user out. NixOS has no
       # `restartIfChanged` option for user services, so add the directive the
       # switch tool reads as a drop-in.
-      systemd.user.services.umbriel.serviceConfig."X-RestartIfChanged" = "false";
+      systemd.user.services.umbriel = {
+        # Defining the unit here makes NixOS append `systemd.defaultPath`
+        # (coreutils/findutils/grep/sed/systemd) to the unit's PATH. That
+        # overrides the login-session PATH start-umbriel imports, so every
+        # `spawn` in config.toml fails with "command not found" (no noctalia,
+        # no terminal, no keybind actions) and the session looks frozen.
+        # Inherit the session PATH instead.
+        enableDefaultPath = false;
+
+        serviceConfig."X-RestartIfChanged" = "false";
+      };
 
       xdg.portal = {
         enable = lib.mkDefault true;
