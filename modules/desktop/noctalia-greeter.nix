@@ -12,6 +12,7 @@
           config.workstation.baseline.userName
         else
           "shin";
+      greeterWallpaper = "${../../config/noctalia-greeter/wallpaper.png}";
     in
     {
       # Noctalia Greeter is a greetd greeter, so it lives at the system level.
@@ -41,6 +42,16 @@
           session.default = "Umbriel";
           user.default = userName;
 
+          # The greeter compositor sees the internal panel as eDP-2 (the desktop
+          # session sees it as eDP-1), so pin it by its EDID identity instead.
+          # Without this, the greeter auto-scales the ~141 DPI panel to 1.5
+          # while the desktop runs at 1.0, which makes the login screen look
+          # zoomed. The connector is a fallback in case the EDID identity
+          # changes. The semicolon is required: without it the compositor
+          # splits the value on whitespace and reads the identity as just
+          # "BOE".
+          output.scales = "BOE 0x08E8:1;eDP-2:1";
+
           # Hide the Noctalia brand logo on the login screen.
           appearance.hide_logo = true;
 
@@ -52,10 +63,22 @@
 
           # Fixed login wallpaper (global fallback). Noctalia also syncs a
           # per-output wallpaper, which wins over this one for every output it
-          # knows, so devices declare the per-connector entries as well.
+          # knows, so declare the per-connector entries as well. The greeter
+          # sees the internal panel as eDP-2; eDP-1 is listed because the
+          # synced map also carries the desktop session's connector name.
           appearance.wallpaper = {
-            path = "${../../config/noctalia-greeter/wallpaper.png}";
+            path = greeterWallpaper;
             fill_mode = "crop";
+          };
+          appearance.wallpapers = {
+            eDP-1 = {
+              path = greeterWallpaper;
+              fill_mode = "crop";
+            };
+            eDP-2 = {
+              path = greeterWallpaper;
+              fill_mode = "crop";
+            };
           };
         };
       };
