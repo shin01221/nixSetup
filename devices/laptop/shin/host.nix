@@ -1,7 +1,5 @@
 { pkgs, homeDir, userName, ... }:
 {
-  hardware.cpu.amd.updateMicrocode = true;
-
   workstation = {
     nvidia.prime = {
       amdgpuBusId = "PCI:5:0:0";
