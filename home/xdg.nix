@@ -13,6 +13,7 @@
         # nvim
         "application/json" = "neovide.desktop";
         "text/english" = "neovide.desktop";
+        "text/markdown" = "neovide.desktop";
         "text/plain" = "neovide.desktop";
         "text/x-makefile" = "neovide.desktop";
         "text/x-c++hdr" = "neovide.desktop";
@@ -20,6 +21,7 @@
         "text/x-chdr" = "neovide.desktop";
         "text/x-csrc" = "neovide.desktop";
         "text/x-java" = "neovide.desktop";
+        "text/x-log" = "neovide.desktop";
         "text/x-moc" = "neovide.desktop";
         "text/x-pascal" = "neovide.desktop";
         "text/x-tcl" = "neovide.desktop";
