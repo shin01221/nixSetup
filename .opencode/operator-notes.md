@@ -284,3 +284,53 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
   full `opencode service restart` is unnecessary. On reconnect the server
   briefly emits `server/discover` pydantic errors in the log but settles to
   `connected`.
+
+## 2026-12-18 — conditional NixOS MCPs via the nix-mcp plugin
+
+- **Wiring:** both NixOS servers are declared globally in
+  `~/.config/opencode/opencode.jsonc` (since moved into `home/opencode.nix`;
+  see the 2026-12-19 note) with `disabled: true`: `nixos`
+  (mcp-nixos, mirroring the repo's `opencode.jsonc` entry) and `nix-agent`.
+  The global plugin `~/.config/opencode/plugins/nix-mcp.js` flips `disabled`
+  per location through `ctx.mcp.transform`: `nixos` connects when the location
+  directory or `ctx.location.project.canonical` holds a top-level `*.nix`
+  file; `nix-agent` connects only inside `/home/shin/nixos`, the flake its
+  wrapper is pinned to. Outside that flake nix-agent would build and diff the
+  wrong tree, so it stays disabled there.
+- **Precedence trap:** a project config replaces the whole same-named server
+  object, so `/home/shin/nixos/opencode.jsonc` keeps its own unconditional
+  `nixos` entry. Change the command, proxy env, or protocol in both files
+  together, or drop the project entry and let the plugin own it.
+- **Subdirectory sessions:** `opencode mcp list` can briefly report
+  "No MCP servers configured" right after a config edit while the location
+  service reconciles; re-run it before concluding the plugin failed.
+
+## 2026-12-19 — global OpenCode config moved into Home Manager
+
+- **Feature:** `home/opencode.nix` is the `opencode` Home Manager feature,
+  selected in `devices/laptop/shin/default.nix`'s `homeFeatures`. It uses
+  `programs.opencode` with `package = pkgs.unstable.opencode` to match the
+  NixOS `apps` feature. The repo-level `opencode.jsonc` is unchanged.
+- **Why `mutableSettings = true`:** OpenCode 2 rewrites `cli.json` when
+  settings are saved from the TUI, so Home Manager owns
+  `~/.config/opencode/home-manager.json` and
+  `~/.config/opencode/home-manager-cli.json` instead and exports
+  `OPENCODE_CONFIG` / `OPENCODE_CLI_CONFIG_CONTENT` through
+  `home.sessionVariables` (the `home-manager` session vars file reaches fish).
+  `opencode.jsonc` and `cli.json` remain app-owned.
+- **Assets:** the nix-mcp plugin is `config/opencode/plugins/nix-mcp.js`
+  (uses `os.homedir()` so it resolves `~/nixos` without hardcoding the user)
+  linked to `opencode/plugins/nix-mcp.js`. The theme is
+  `config/opencode/themes/matugen.json` via `programs.opencode.themes`. The
+  nix-agent skills are linked straight from `inputs.nix-agent`'s
+  `skills/nix-agent` and `skills/nix-agent-init`.
+- **Migration:** the old hand-written `~/.config/opencode/opencode.jsonc` is
+  not tracked by Home Manager; delete or move it after the first switch so it
+  can never shadow `home-manager.json`. Existing real copies of the plugin,
+  theme, and skills collide with the new store symlinks, so switch with
+  `home-manager switch -b backup --flake /home/shin/nixos#shin`.
+- **Still unmanaged:** the tuios integration plugin files under
+  `plugins/tuios-agent-state*` (tuios installs and overwrites them on its own
+  schedule), `cli.json`/`opencode.jsonc` (app-owned under mutableSettings),
+  `service.json` (holds the OpenCode web password), and
+  `package.json`/Bun artifacts. Never commit any of those.
