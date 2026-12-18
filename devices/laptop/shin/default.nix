@@ -52,6 +52,7 @@ let
     "matugen"
     "noctalia"
     "wlr-which-key"
+    "opencode"
   ];
 
   hostFeatures = nixosFeatures ++ homeFeatures;
