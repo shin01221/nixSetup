@@ -25,7 +25,6 @@
         p7zip
         _7zz
         unrar
-        unstable.opencode
         wayscriber
         calibre
         qbittorrent
