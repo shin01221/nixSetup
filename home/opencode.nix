@@ -7,7 +7,6 @@
       ...
     }:
     let
-      # Match the `apps` NixOS feature, which installs `unstable.opencode`.
       unstable = pkgs.unstable or pkgs;
     in
     {
