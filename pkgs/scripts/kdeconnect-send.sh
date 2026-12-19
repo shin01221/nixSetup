@@ -7,10 +7,12 @@ die() {
 
 usage() {
     cat <<'EOF'
-Usage: kdeconnect-send.sh [OPTIONS] [COUNT] [DIR]
+Usage: kdeconnect-send.sh [OPTIONS] [FILE...]
+       kdeconnect-send.sh [OPTIONS] [COUNT] [DIR]
 
-Pick recently modified files with recent_files.sh and share them to a paired
-KDE Connect device via kdeconnect-cli.
+Share files to a paired KDE Connect device via kdeconnect-cli. File paths
+given as arguments are sent directly; otherwise pick recently modified files
+with recent_files.sh.
 
 Options:
   -d, --device ID   Device id to send to (default: the only paired and
@@ -18,14 +20,18 @@ Options:
   -h, --help        Show this help and exit
 
 Arguments:
-  COUNT  Number of recent files to list (default: 20)
-  DIR    Directory to scan (default: ~/Downloads)
+  FILE...  One or more files to send directly (quote paths with spaces)
+  COUNT    Number of recent files to list (default: 20)
+  DIR      Directory to scan (default: ~/Downloads)
 
 Environment:
   KDE_CONNECT_DEVICE  Default device id when --device is not given
 
 Examples:
   kdeconnect-send.sh
+  kdeconnect-send.sh "My File.pdf"
+  kdeconnect-send.sh file1.mp4 "My File.pdf" other.txt
+  kdeconnect-send.sh --device 3787d2a82ec74066a5ee96a29d9c3b87 "My File.pdf" other.txt
   kdeconnect-send.sh 50 ~/Pictures
   kdeconnect-send.sh --device 3787d2a82ec74066a5ee96a29d9c3b87 10 ~/Documents
 EOF
@@ -61,18 +67,28 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-count="${positional[0]:-20}"
-dir="${positional[1]:-$HOME/Downloads}"
+files=()
+if [ "${#positional[@]}" -gt 0 ] && { [ -e "${positional[0]}" ] || ! [[ "${positional[0]}" =~ ^[0-9]+$ ]]; }; then
+    files=("${positional[@]}")
+    for f in "${files[@]}"; do
+        [ -f "$f" ] || die "Not a file: $f"
+    done
+else
+    count="${positional[0]:-20}"
+    dir="${positional[1]:-$HOME/Downloads}"
 
-# Resolve the picker next to this script, not via PATH, so a direct run from
-# the repo uses the matching recent_files.sh even when the installed copy on
-# PATH is stale. Fall back to PATH for a standalone copy of this script.
-script_dir="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
-picker="$script_dir/recent_files.sh"
-if [ ! -x "$picker" ]; then
-    picker=$(command -v recent_files.sh 2>/dev/null || true)
+    # Resolve the picker next to this script, not via PATH, so a direct run
+    # from the repo uses the matching recent_files.sh even when the installed
+    # copy on PATH is stale. Fall back to PATH for a standalone copy.
+    script_dir="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+    picker="$script_dir/recent_files.sh"
+    if [ ! -x "$picker" ]; then
+        picker=$(command -v recent_files.sh 2>/dev/null || true)
+    fi
+    [ -n "$picker" ] && [ -x "$picker" ] || die "recent_files.sh not found (needed as the picker)"
+
+    mapfile -t files < <("$picker" --print "$count" "$dir")
 fi
-[ -n "$picker" ] && [ -x "$picker" ] || die "recent_files.sh not found (needed as the picker)"
 
 if [ -z "$device" ]; then
     mapfile -t devices < <(kdeconnect-cli -a --id-name-only 2>/dev/null)
@@ -87,7 +103,6 @@ if [ -z "$device" ]; then
     fi
 fi
 
-mapfile -t files < <("$picker" --print "$count" "$dir")
 [ "${#files[@]}" -eq 0 ] && exit 0
 
 sent=0
