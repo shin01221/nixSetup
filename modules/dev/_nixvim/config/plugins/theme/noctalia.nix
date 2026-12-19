@@ -160,6 +160,10 @@
         NoiceMini = { fg = "base04", bg = "base00" },
         NoiceFormatProgressDone = { fg = "base05", bg = "base0D" },
         NoiceFormatProgressTodo = { fg = "base04", bg = "base02" },
+        TroubleText = { fg = "base0B" },
+        TroubleCount = { fg = "base0E", bg = "base01" },
+        TroubleNormal = { fg = "base05", bg = "base00" },
+        TroubleNormalNC = { fg = "base05", bg = "base00" },
         GitSignsAdd = { fg = "base0B" },
         GitSignsChange = { fg = "base0A" },
         GitSignsDelete = { fg = "base08" },
@@ -197,6 +201,10 @@
         NoiceMini = { link = "MsgArea" },
         NoiceFormatProgressDone = { link = "Search" },
         NoiceFormatProgressTodo = { link = "CursorLine" },
+        TroubleText = { link = "Normal" },
+        TroubleCount = { link = "TabLineSel" },
+        TroubleNormal = { link = "NormalFloat" },
+        TroubleNormalNC = { link = "NormalFloat" },
         GitSignsAdd = { link = "DiffAdd" },
         GitSignsChange = { link = "DiffChange" },
         GitSignsDelete = { link = "DiffDelete" },
@@ -237,6 +245,16 @@
       local function reset_plugin_highlights()
         for group, hl in pairs(plugin_highlight_defaults) do
           vim.api.nvim_set_hl(0, group, hl)
+        end
+      end
+
+      -- base16 does not define the TinyInline* groups either, and the plugin
+      -- rebuilds them from Diagnostic* on ColorScheme, which is suppressed
+      -- while the dynamic theme loads. Rebuild them once base16 is in place.
+      local function refresh_tiny_diagnostics()
+        local tiny_ok, tiny = pcall(require, "tiny-inline-diagnostic")
+        if tiny_ok and tiny.config then
+          pcall(tiny.change)
         end
       end
 
@@ -308,6 +326,7 @@
         vim.g.colors_name = "base16"
         set_bufferline_highlights()
         set_plugin_highlights()
+        refresh_tiny_diagnostics()
         sync_bufferline_icons()
         if package.loaded["lualine"] then
           local lualine_ok, lualine = pcall(require, "lualine")
