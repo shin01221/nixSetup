@@ -139,6 +139,107 @@
         end
       end
 
+      -- base16 does not define which-key or noice groups, so explicit colors
+      -- from the previous colorscheme (or its integration) stay on screen.
+      local plugin_highlights = {
+        WhichKey = { fg = "base05" },
+        WhichKeyGroup = { fg = "base0D" },
+        WhichKeyDesc = { fg = "base0E" },
+        WhichKeySeparator = { fg = "base03" },
+        WhichKeyValue = { fg = "base03" },
+        WhichKeyBorder = { fg = "base03", bg = "base00" },
+        NoiceCmdline = { fg = "base05" },
+        NoiceCmdlineIcon = { fg = "base0D" },
+        NoiceCmdlineIconSearch = { fg = "base0A" },
+        NoiceCmdlinePopup = { fg = "base05", bg = "base00" },
+        NoiceCmdlinePopupBorder = { fg = "base0D", bg = "base00" },
+        NoiceCmdlinePopupBorderSearch = { fg = "base0A", bg = "base00" },
+        NoiceCmdlinePopupTitle = { fg = "base0D", bg = "base00" },
+        NoiceConfirm = { fg = "base05", bg = "base00" },
+        NoiceConfirmBorder = { fg = "base0D", bg = "base00" },
+        NoiceMini = { fg = "base04", bg = "base00" },
+        NoiceFormatProgressDone = { fg = "base05", bg = "base0D" },
+        NoiceFormatProgressTodo = { fg = "base04", bg = "base02" },
+        GitSignsAdd = { fg = "base0B" },
+        GitSignsChange = { fg = "base0A" },
+        GitSignsDelete = { fg = "base08" },
+        GitSignsTopdelete = { fg = "base08" },
+        GitSignsChangedelete = { fg = "base09" },
+        GitSignsUntracked = { fg = "base0C" },
+        GitSignsCurrentLineBlame = { fg = "base03" },
+        GitSignsAddPreview = { fg = "base0B" },
+        GitSignsDeletePreview = { fg = "base08" },
+        GitSignsAddInline = { fg = "base00", bg = "base0B", bold = true },
+        GitSignsDeleteInline = { fg = "base00", bg = "base08", bold = true },
+        GitSignsChangeInline = { fg = "base00", bg = "base0D", bold = true },
+        GitSignsDeleteVirtLn = { fg = "base08" },
+        GitSignsNoEOLPreview = { fg = "base0A" },
+      }
+
+      -- Plugin defaults, restored before the previous colorscheme is reapplied
+      -- so schemes without their own integration still look right.
+      local plugin_highlight_defaults = {
+        WhichKey = { link = "NormalFloat" },
+        WhichKeyGroup = { link = "Keyword" },
+        WhichKeyDesc = { link = "Identifier" },
+        WhichKeySeparator = { link = "Comment" },
+        WhichKeyValue = { link = "Comment" },
+        WhichKeyBorder = { link = "FloatBorder" },
+        NoiceCmdline = { link = "MsgArea" },
+        NoiceCmdlineIcon = { link = "DiagnosticSignInfo" },
+        NoiceCmdlineIconSearch = { link = "DiagnosticSignWarn" },
+        NoiceCmdlinePopup = { link = "Normal" },
+        NoiceCmdlinePopupBorder = { link = "DiagnosticSignInfo" },
+        NoiceCmdlinePopupBorderSearch = { link = "DiagnosticSignWarn" },
+        NoiceCmdlinePopupTitle = { link = "DiagnosticSignInfo" },
+        NoiceConfirm = { link = "Normal" },
+        NoiceConfirmBorder = { link = "DiagnosticSignInfo" },
+        NoiceMini = { link = "MsgArea" },
+        NoiceFormatProgressDone = { link = "Search" },
+        NoiceFormatProgressTodo = { link = "CursorLine" },
+        GitSignsAdd = { link = "DiffAdd" },
+        GitSignsChange = { link = "DiffChange" },
+        GitSignsDelete = { link = "DiffDelete" },
+        GitSignsTopdelete = { link = "GitSignsDelete" },
+        GitSignsChangedelete = { link = "GitSignsChange" },
+        GitSignsUntracked = { link = "GitSignsAdd" },
+        GitSignsCurrentLineBlame = { link = "NonText" },
+        GitSignsAddPreview = { link = "DiffAdd" },
+        GitSignsDeletePreview = { link = "DiffDelete" },
+        GitSignsAddInline = { link = "TermCursor" },
+        GitSignsDeleteInline = { link = "TermCursor" },
+        GitSignsChangeInline = { link = "TermCursor" },
+        GitSignsDeleteVirtLn = { link = "DiffDelete" },
+        GitSignsNoEOLPreview = { link = "DiffNoEOL" },
+      }
+
+      local function set_plugin_highlights()
+        local colors_ok, base16 = pcall(require, "base16-colorscheme")
+        if not colors_ok or not base16.colors then
+          return
+        end
+        local colors = base16.colors
+        for group, spec in pairs(plugin_highlights) do
+          local hl = {}
+          if spec.fg then
+            hl.fg = colors[spec.fg]
+          end
+          if spec.bg then
+            hl.bg = colors[spec.bg]
+          end
+          if spec.bold ~= nil then
+            hl.bold = spec.bold
+          end
+          vim.api.nvim_set_hl(0, group, hl)
+        end
+      end
+
+      local function reset_plugin_highlights()
+        for group, hl in pairs(plugin_highlight_defaults) do
+          vim.api.nvim_set_hl(0, group, hl)
+        end
+      end
+
       local function restore_bufferline_highlights()
         local config_ok, bufferline_config = pcall(require, "bufferline.config")
         local highlights_ok, bufferline_hl = pcall(require, "bufferline.highlights")
@@ -206,6 +307,7 @@
 
         vim.g.colors_name = "base16"
         set_bufferline_highlights()
+        set_plugin_highlights()
         sync_bufferline_icons()
         if package.loaded["lualine"] then
           local lualine_ok, lualine = pcall(require, "lualine")
@@ -240,6 +342,7 @@
         if not restore or restore == "" or is_base16(restore) then
           restore = "catppuccin"
         end
+        reset_plugin_highlights()
         pcall(vim.cmd, "colorscheme " .. restore)
         restore_bufferline_highlights()
         sync_bufferline_icons()
