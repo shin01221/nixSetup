@@ -1,10 +1,43 @@
 { self, inputs, lib, pkgs, config, ... }:
+let
+  # {programs.zen-browser.package} is a wrapper around a symlink to the
+  # unwrapped binary, so Gecko resolves GRE from the unwrapped store path.
+  # Autoconfig therefore has to live in the unwrapped derivation. Use custom
+  # filenames so wrapFirefox's own autoconfig.js/mozilla.cfg do not collide
+  # with the symlinked files.
+  autoconfigPrefs = pkgs.writeText "zen-noctalia-autoconfig.js" ''
+    pref("general.config.filename", "noctalia-live-reload.cfg");
+    pref("general.config.obscure_value", 0);
+    pref("general.config.sandbox_enabled", false);
+  '';
+
+  cacheDir = "${config.xdg.cacheHome}/noctalia/zen-browser";
+
+  autoconfigCfg = pkgs.writeText "noctalia-live-reload.cfg" ''
+    // First line must be a comment
+    (${builtins.readFile ./live-reload.js})(${builtins.toJSON cacheDir});
+  '';
+in
 {
   imports = [ inputs.zen-browser.homeModules.beta ];
 
   programs.zen-browser = {
             enable = true;
             policies = import ./policies.nix { inherit lib config pkgs; };
+            # Passing unwrappedPackage bypasses the Zen module's own policy
+            # injection, so recreate it here and inject live-reload autoconfig
+            # into the derivation Gecko actually runs.
+            unwrappedPackage = (inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}."beta-unwrapped".override {
+              inherit (config.programs.zen-browser) policies enablePrivateDesktopEntry;
+            }).overrideAttrs (old: {
+              postInstall = (old.postInstall or "") + ''
+                for libdir in "$out"/lib/zen-bin-*; do
+                  chmod u+w "$libdir" "$libdir/defaults/pref"
+                  install -Dm644 ${autoconfigPrefs} "$libdir/defaults/pref/zz-noctalia-autoconfig.js"
+                  install -Dm644 ${autoconfigCfg} "$libdir/noctalia-live-reload.cfg"
+                done
+              '';
+            });
             languagePacks = [
               "en-GB"
               "en-US"
