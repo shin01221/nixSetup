@@ -11,6 +11,7 @@
   plugins = {
     markdown-preview = {
       enable = true;
+      lazyLoad.settings.ft = [ "markdown" ];
     };
 
     conform-nvim.settings = {
