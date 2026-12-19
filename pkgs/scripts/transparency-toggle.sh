@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-noctaliaConf="$HOME/.config/noctalia/noctalia-config.toml"
-# Noctalia persists runtime state (including the real desktop widget IDs and
-# their settings) here; it wins over noctalia-config.toml.
+noctaliaConf="$HOME/.config/noctalia/config.toml"
+# Noctalia persists runtime overrides here and merges them over the managed
+# config.toml. This file may contain only overridden keys, not full widgets.
 noctaliaState="$HOME/.local/state/noctalia/settings.toml"
 niriOverride="$HOME/.config/niri/override.kdl"
 umbrielOverride="$HOME/.config/umbriel/override.toml"

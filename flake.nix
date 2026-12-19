@@ -22,6 +22,16 @@
       url = "github:noctalia-dev/noctalia-shell/cachix";
     };
 
+    noctalia-plugins-official = {
+      url = "github:noctalia-dev/official-plugins";
+      flake = false;
+    };
+
+    noctalia-plugins-community = {
+      url = "github:noctalia-dev/community-plugins";
+      flake = false;
+    };
+
     luciole = {
       url = "github:noctalia-dev/luciole/cachix";
     };
