@@ -45,10 +45,18 @@
         ];
         config = {
           common.default = "gtk";
-          umbriel.default = [
-            "umbriel"
-            "gtk"
-          ];
+          umbriel = {
+            default = [
+              "umbriel"
+              "gtk"
+            ];
+            # Matching desktop-specific config takes precedence over the
+            # generic portals.conf generated from config.common.
+            "org.freedesktop.impl.portal.FileChooser" = [
+              "luciole"
+              "gtk"
+            ];
+          };
         };
       };
 
