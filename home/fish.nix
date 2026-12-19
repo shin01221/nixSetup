@@ -8,13 +8,35 @@
       isServer ? false,
       ...
     }:
-    let
-      inherit (builtins) readFile;
-      hashUpdate = import ../lib/hashUpdate.nix;
-    in
     {
       programs.fish = {
         enable = true;
+
+        plugins = [
+          {
+            name = "fifc";
+            src = pkgs.fetchFromGitHub {
+              owner = "gazorby";
+              repo = "fifc";
+              rev = "20579faae44b971837af843cbe21948f712746bd";
+              hash = "sha256-t5UM9b9SS0dmiywkhPo44N/Pg80X606g3Cenl5rdC6w=";
+            };
+          }
+          {
+            name = "opencode";
+            src = pkgs.fetchFromGitHub {
+              owner = "asim-tahir";
+              repo = "opencode.fish";
+              rev = "70d1d3c9ef209e6fe6761d9cc4214b13e4fc911e";
+              hash = "sha256-tRoxjl0Ia2BEpwG0TfxpVACrQ3gBgjlQ+st2hIUqjDQ=";
+            };
+          }
+        ];
+
+        functions.clear-and-redraw = ''
+          clear
+          commandline -f repaint
+        '';
 
         shellAliases = {
           # Overrides
@@ -63,7 +85,14 @@
 
         interactiveShellInit = ''
           set -g fish_key_bindings fish_vi_key_bindings
-          set -Ux fifc_editor nvim
+          set -gx fifc_editor nvim
+          # fifc rebinds Tab/Shift-Tab to plain down/up; restore fzf's
+          # multi-selection toggle (Ctrl-Space still toggles).
+          # --ignore-case: fzf smart-case turns case-sensitive once a path has
+          # an uppercase letter (e.g. /Media/g would not match /Media/Games/).
+          set -g fifc_custom_fzf_opts --ignore-case '--bind=tab:toggle+down,shift-tab:toggle+up'
+          # fifc's fd source hides dot-directories unless explicitly included.
+          set -g fifc_fd_opts --hidden
           set -gx MANPAGER "nvim +Man!"
 
           # Custom functions
@@ -154,7 +183,6 @@
 
           # PATH
           set -gx PATH $HOME/.local/bin $HOME/go/bin $HOME/.cargo/bin $PATH
-          set -Ux KUBE_EDITOR nvim
           set -gx TODO_DIR /Media/Docs/notes/TODO
           set -gx TODO_FILE "$TODO_DIR/todo.txt"
           set -gx DONE_FILE "$TODO_DIR/done.txt"
@@ -205,6 +233,7 @@
       home.sessionVariables = {
         EDITOR = "nvim";
         VISUAL = "nvim";
+        KUBE_EDITOR = "nvim";
       };
 
       programs.starship = {
@@ -212,42 +241,36 @@
         enableFishIntegration = true;
       };
 
-      # Hash-tracked activation for user-added completions + fisher bootstrap
-      home.activation.ensureFishCompletions = lib.hm.dag.entryAfter [ "writeBoundary" ] (
-        let
-          magickSh = pkgs.writeText "fish-completion-magick-sh" (
-            readFile ../config/fish/completions/magick.sh.fish
-          );
-          recentFilesSh = pkgs.writeText "fish-completion-recent-files-sh" (
-            readFile ../config/fish/completions/recent_files.sh.fish
-          );
-        in
-        ''
-                # fisher shells out to curl, git, and tar; none are on the
-                # activation PATH by default.
-                export PATH=${lib.makeBinPath [ pkgs.curl pkgs.git pkgs.gnutar pkgs.gzip ]}:$PATH
+      xdg.configFile = {
+        "fish/completions/magick.sh.fish" = {
+          source = ../config/fish/completions/magick.sh.fish;
+          force = true;
+        };
+        "fish/completions/recent_files.sh.fish" = {
+          source = ../config/fish/completions/recent_files.sh.fish;
+          force = true;
+        };
+      };
 
-                ${hashUpdate "fish/completions/magick.sh.fish" magickSh}
-                ${hashUpdate "fish/completions/recent_files.sh.fish" recentFilesSh}
-
-                # Write fish_plugins (plugin manifest for fisher)
-                mkdir -p "$HOME/.config/fish"
-                cat > "$HOME/.config/fish/fish_plugins" << 'EOF'
-          gazorby/fifc
-          asim-tahir/opencode.fish
-          EOF
-
-                # Bootstrap fisher + install all plugins
-                if [ ! -f "$HOME/.config/fish/functions/fisher.fish" ]; then
-                  ${pkgs.fish}/bin/fish -c "
-                    source (${pkgs.curl}/bin/curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | psub)
-                    fisher install jorgebucaran/fisher
-                  "
-                fi
-
-                ${pkgs.fish}/bin/fish -c "fisher update" 2>/dev/null || true
-        ''
-      );
+      # Remove files Fisher installed imperatively before plugins moved to
+      # programs.fish.plugins. The custom completions above replace their old
+      # hash-tracked copies via force = true.
+      home.activation.removeFisherArtifacts = lib.hm.dag.entryBefore [ "linkGeneration" ] ''
+        fish_config="$HOME/.config/fish"
+        run rm -f $VERBOSE_ARG \
+          "$fish_config/fish_plugins" \
+          "$fish_config/conf.d/fifc.fish" \
+          "$fish_config/conf.d/opencode.fish" \
+          "$fish_config/completions/fifc.fish" \
+          "$fish_config/completions/opencode.fish" \
+          "$fish_config/completions/fisher.fish" \
+          "$fish_config/completions/.magick.sh.fish.hash" \
+          "$fish_config/completions/.recent_files.sh.fish.hash" \
+          "$fish_config/functions/fisher.fish" \
+          "$fish_config/functions/fifc.fish" \
+          "$fish_config/functions/_opencode.init.fish" \
+          "$fish_config"/functions/_fifc*.fish
+      '';
     }
   ;
 }

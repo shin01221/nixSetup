@@ -127,9 +127,6 @@ ssh -p 2222 node2@127.0.0.1 \
 ssh -p 2222 node2@127.0.0.1 'home-manager switch --flake ~/nixos#node2'
 ```
 
-The activation path needs `curl`, `git`, and `tar` for fisher; `home/fish.nix`
-adds them to the activation `PATH`.
-
 ## Login and console access
 
 Both `root` and `node2` have **no password** (`passwd -S` shows `L`, locked) and
