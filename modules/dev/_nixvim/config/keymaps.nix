@@ -487,7 +487,7 @@
                     }
                     Snacks.picker.colorschemes({
                       transform = function(item)
-                        if vim.tbl_contains(builtin, item.text) then
+                        if vim.tbl_contains(builtin, item.text) or item.text:match("^base16") then
                           return false
                         end
                       end,
