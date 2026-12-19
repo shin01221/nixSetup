@@ -6,6 +6,8 @@
       inputs,
       pkgs,
       lib,
+      isServer ? false,
+      hostFeatures,
       ...
     }:
     let
@@ -910,7 +912,7 @@
                 };
                 tmux = {
                   compare_to = "";
-                  enabled = true;
+                  enabled = !isServer && builtins.elem "tmux" hostFeatures;
                   index = 0;
                   input_path = "${templateDir}/tmux-colors.conf";
                   output_path = "~/.config/tmux/theme.conf";
