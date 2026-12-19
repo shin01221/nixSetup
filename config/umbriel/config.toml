@@ -423,6 +423,12 @@ match.app_id = 'xdg-desktop-portal-gtk'
 default_floating = true
 default_floating_size_px = { width = 900, height = 700 }
 
+# Luciole's file picker: same floating size the GTK portal picker used.
+[[window_rule]]
+match.app_id = '^dev\.noctalia\.luciole-chooser$'
+default_floating = true
+default_floating_size_px = { width = 900, height = 700 }
+
 [[window_rule]]
 match.title = 'Choose\sFiles'
 default_floating = true
@@ -485,7 +491,7 @@ default_floating_size = { width = 0.30, height = 0.20 }
 default_position = { x = 0, y = 0, anchor = "center" }
 
 [[window_rule]]
-match.app_id = '^(org\.kde\.dolphin$|^heroic.*|.*org\.kde\.okular.*|dev\.noctalia\.luciole)'
+match.app_id = '^(org\.kde\.dolphin$|^heroic.*|.*org\.kde\.okular.*|dev\.noctalia\.luciole$)'
 default_maximize_to_edges = true
 
 [[window_rule]]
