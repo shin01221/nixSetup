@@ -483,6 +483,18 @@ match.app_id = '(zen|^org\.kde\.dolphin|^mpv$)'
 match.title = '(.*[wW]hats[aA]pp.*|.*[iI]nstagram.*|.*[Rr]eddit.*|.*[zZ]en\s*[bB]rowser\s*[pP]rivate\s*[Bb]rowsing.*|.*priv.*|.*\.p.*)'
 block_capture = true
 
+# Luciole titles windows after the open directory or file, for example
+# "Downloads - Luciole". Hide sensitive names from screencasts.
+[[window_rule]]
+match.app_id = '^dev\.noctalia\.luciole$'
+match.title = '^(Downloads - Luciole|.*\.p.* - Luciole)$'
+block_capture = true
+
+# The chooser can expose arbitrary paths in its title, so block it entirely.
+[[window_rule]]
+match.app_id = '^dev\.noctalia\.luciole-chooser$'
+block_capture = true
+
 # Dolphin dialogs and main window.
 [[window_rule]]
 match.title = '(^Deleting.*|org\.kde\.kdeconnect\.daemon)'
