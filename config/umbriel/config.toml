@@ -98,7 +98,6 @@ offset_x = 2
 offset_y = 7
 
 [appearance.tab_bar]
-style = "indicator"
 position = "right"
 height = 4
 gap = 4
