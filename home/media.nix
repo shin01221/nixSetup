@@ -5,6 +5,10 @@
     {
       home.packages = with pkgs; [ yt-dlp ];
 
+      # Import once in HandBrake: Presets > Import from file...
+      xdg.configFile."ghb/whatsapp-status.json".source =
+        ../config/handbrake/whatsapp-status.json;
+
       programs.mpv = {
         enable = true;
         scripts =
