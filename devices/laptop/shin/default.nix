@@ -49,7 +49,6 @@ let
     "ghostty"
     "dolphin"
     "luciole"
-    "matugen"
     "noctalia"
     "wlr-which-key"
     "opencode"

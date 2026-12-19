@@ -40,6 +40,7 @@
       ];
 
       homeDir = config.home.homeDirectory;
+      templateDir = ../config/noctalia/templates;
 
       configDir = "${config.xdg.configHome}/noctalia";
       stateDir = "${config.xdg.stateHome}/noctalia";
@@ -881,7 +882,7 @@
                   compare_to = "";
                   enabled = true;
                   index = 0;
-                  input_path = "~/.config/matugen/templates/fzf/fzf-colors.fish";
+                  input_path = "${templateDir}/fzf-colors.fish";
                   output_path = "~/.config/fzf/fzf-colors.fish";
                   output_path_dynamic = "";
                   post_hook = "fish -c 'set -U _fzf_colors_reload (date +%s)'";
@@ -889,19 +890,19 @@
                 };
                 kopuz = {
                   enabled = true;
-                  input_path = "~/.config/matugen/templates/kopuz.json";
+                  input_path = "${templateDir}/kopuz.json";
                   output_path = "~/.config/kopuz/matugen.json";
                 };
                 obsidian_extra = {
                   enabled = true;
-                  input_path = "~/.config/noctalia/templates/obsidian.css";
+                  input_path = "${templateDir}/obsidian.css";
                   output_path = "/Media/Docs/notes/.obsidian/snippets/noctalia.css";
                 };
                 starship = {
                   compare_to = "";
                   enabled = true;
                   index = 0;
-                  input_path = "~/.config/matugen/templates/starship/starship-colors.toml";
+                  input_path = "${templateDir}/starship-colors.toml";
                   output_path = "~/.config/starship.toml";
                   output_path_dynamic = "";
                   post_hook = "theme-switch-hook.bash";
@@ -911,7 +912,7 @@
                   compare_to = "";
                   enabled = true;
                   index = 0;
-                  input_path = "~/.config/matugen/templates/tmux/tmux-colors.conf";
+                  input_path = "${templateDir}/tmux-colors.conf";
                   output_path = "~/.config/tmux/theme.conf";
                   output_path_dynamic = "";
                   post_hook = "tmux-hook.bash";
@@ -919,7 +920,7 @@
                 };
                 tuios = {
                   enabled = true;
-                  input_path = "~/.config/noctalia/templates/tuios-noctalia.json";
+                  input_path = "${templateDir}/tuios-noctalia.json";
                   output_path = "~/.config/tuios/themes/noctalia.json";
                   post_hook = "tuios-theme-hook.bash";
                 };
@@ -927,7 +928,7 @@
                   compare_to = "";
                   enabled = true;
                   index = 0;
-                  input_path = "~/.config/matugen/templates/which-key/colors.json";
+                  input_path = "${templateDir}/which-key-colors.json";
                   output_path = "~/.config/wlr-which-key/colors.json";
                   output_path_dynamic = "";
                   post_hook = "which-key.sh";

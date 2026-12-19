@@ -183,7 +183,7 @@
             tuios-set
           ''}
 
-          # fzf colors from matugen
+          # fzf colors from noctalia
           function _reload_fzf_colors --on-variable _fzf_colors_reload
               if test -f ~/.config/fzf/fzf-colors.fish
                   source ~/.config/fzf/fzf-colors.fish
