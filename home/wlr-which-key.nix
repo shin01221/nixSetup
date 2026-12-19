@@ -8,30 +8,25 @@
       hostFeatures,
       ...
     }:
-    let
-      inherit (builtins) readFile;
-      hashUpdate = import ../lib/hashUpdate.nix;
-    in
     {
-      home.activation.ensureWlrWhichKeyConfig = lib.mkIf (builtins.elem "niri" hostFeatures) (
+      # wlr-which-key needs a writable config file, so seed the repository
+      # YAML once and leave existing copies untouched on later activations.
+      home.activation.installWlrWhichKeyConfigs = lib.mkIf (
+        builtins.elem "niri" hostFeatures || builtins.elem "umbriel" hostFeatures
+      ) (
         lib.hm.dag.entryAfter [ "writeBoundary" ] (
-          let
-            niriYaml = pkgs.writeText "wlr-which-key-niri-yaml" (readFile ../config/wlr-which-key/niri.yaml);
-          in
-          ''
-            ${hashUpdate "wlr-which-key/niri.yaml" niriYaml}
-          ''
-        )
-      );
-
-      home.activation.ensureWlrWhichKeyUmbrielConfig = lib.mkIf (builtins.elem "umbriel" hostFeatures) (
-        lib.hm.dag.entryAfter [ "writeBoundary" ] (
-          let
-            umbrielYaml = pkgs.writeText "wlr-which-key-umbriel-yaml" (readFile ../config/wlr-which-key/umbriel.yaml);
-          in
-          ''
-            ${hashUpdate "wlr-which-key/umbriel.yaml" umbrielYaml}
-          ''
+          lib.concatStringsSep "\n" (
+            lib.optional (builtins.elem "niri" hostFeatures) ''
+              if [ ! -e "${config.xdg.configHome}/wlr-which-key/niri.yaml" ]; then
+                run install -Dm644 ${../config/wlr-which-key/niri.yaml} "${config.xdg.configHome}/wlr-which-key/niri.yaml"
+              fi
+            ''
+            ++ lib.optional (builtins.elem "umbriel" hostFeatures) ''
+              if [ ! -e "${config.xdg.configHome}/wlr-which-key/umbriel.yaml" ]; then
+                run install -Dm644 ${../config/wlr-which-key/umbriel.yaml} "${config.xdg.configHome}/wlr-which-key/umbriel.yaml"
+              fi
+            ''
+          )
         )
       );
     }
