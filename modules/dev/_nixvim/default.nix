@@ -6,10 +6,14 @@
   isServer,
   self,
   hostAttr,
+  hostFeatures,
   ...
 }:
 let
   cfg = config.workstation.nixvim;
+
+  # vim-tmux-navigator is only useful on hosts with the tmux feature.
+  hasTmux = lib.elem "tmux" hostFeatures;
 
   groupPaths = {
     ai = ./config/plugins/ai;
@@ -217,6 +221,7 @@ in
               (cfg.groups.${name} && !(cfg.minimal && name == "lang"))
               groupPaths.${name}
           ) groupOrder
+          ++ lib.optional hasTmux ./config/plugins/editor/vim-tmux-navigator.nix
           # A server only needs the language support it actually edits: Nix
           # (nixd, statix, nixfmt, deadnix) and shell (bashls, shfmt). The full
           # lang group would pull in clang-tools, eslint, prettier, ruff,

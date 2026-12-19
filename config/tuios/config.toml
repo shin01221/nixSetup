@@ -120,6 +120,7 @@ zen_mode = 'disabled'
 links = 'all'
 link_click = 'both'
 link_opener = ''
+nvim_navigation = true
 hide_window_buttons = true
 window_button_style = 'dots'
 window_button_position = 'left'

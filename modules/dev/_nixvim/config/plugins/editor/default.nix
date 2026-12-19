@@ -4,6 +4,6 @@
     ./neogen.nix
     ./yanky.nix
     ./oil.nix
-    ./vim-tmux-navigator.nix
+    ./tuios-nvim-navigator.nix
   ];
 }
