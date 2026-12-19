@@ -5,8 +5,8 @@ let
     src = pkgs.fetchFromGitHub {
       owner = "Aejkatappaja";
       repo = "cendre";
-      rev = "f62d04d09e126cbac944d87f852908303172654e";
-      sha256 = "sha256-eW4lHrN2mRl/4omxZBqicFajMU/Vwwvc/7UhNBr5fg0=";
+      rev = "5c9d924a4c75c130a1c812ee3e240d78a92d2c3a";
+      sha256 = "sha256-+enyAdaAzuirX00m8o/0sOEfGtV4Rm96F7syyBPL9s0=";
     };
   };
   github-monochrome = pkgs.vimUtils.buildVimPlugin {

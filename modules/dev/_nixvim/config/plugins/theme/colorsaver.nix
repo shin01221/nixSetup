@@ -5,7 +5,7 @@ let
     src = pkgs.fetchFromSourcehut {
       owner = "~swaits";
       repo = "colorsaver.nvim";
-      rev = "main";
+      rev = "3c4f0f6dcfdb";
       sha256 = "sha256-BEuQCqIND2fvog0CPj5XWYK6hwlt3oVBim94/qR/IWQ=";
     };
   };
