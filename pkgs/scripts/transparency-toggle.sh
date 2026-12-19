@@ -77,17 +77,19 @@ noctalia_set_opacity() {
 
     # Desktop widget cards (e.g. media_player) keep more of their background
     # than the shell capsules so text stays readable, but still let the blur
-    # through. Read the state file, not the config: Noctalia migrates widgets
-    # to new IDs per output, so the config file's IDs can be stale.
-    local widget_file=""
-    if [ -f "$noctaliaState" ]; then
-        widget_file="$noctaliaState"
-    elif [ -f "$noctaliaConf" ]; then
-        widget_file="$noctaliaConf"
-    fi
-    if [ -n "$widget_file" ]; then
+    # through. Widget declarations can live in config.toml while settings.toml
+    # only stores runtime overrides (and Noctalia may migrate widget IDs per
+    # output), so scan both files and dedupe IDs.
+    local widget_file widget
+    local -A seen_widgets=()
+    for widget_file in "$noctaliaState" "$noctaliaConf"; do
+        [ -f "$widget_file" ] || continue
         while IFS= read -r widget; do
             [ -n "$widget" ] || continue
+            if [ -n "${seen_widgets[$widget]:-}" ]; then
+                continue
+            fi
+            seen_widgets[$widget]=1
             noctalia msg config-set "desktop_widgets.widget.${widget}.settings.background_opacity" "$card" >/dev/null 2>&1 || true
         done < <(awk '
         /^[[:space:]]*\[desktop_widgets\.widget\./ {
@@ -101,7 +103,7 @@ noctalia_set_opacity() {
           }
         }
       ' "$widget_file")
-    fi
+    done
 }
 
 ensure_umbriel_override() {
