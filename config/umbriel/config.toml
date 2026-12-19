@@ -139,6 +139,9 @@ duration_ms = 450
 curve = "ease"
 
 [effects]
+# Include backdrop, window, screen, and cursor shader effects in screencopy and
+# image-copy captures (OBS, Noctalia recorder, screenshots). Off by default.
+in_capture = true
 cursor="singularity-cursor"
 
 # ==============================================================================
