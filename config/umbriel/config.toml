@@ -428,7 +428,7 @@ default_floating_size_px = { width = 900, height = 700 }
 
 # Luciole's file picker: same floating size the GTK portal picker used.
 [[window_rule]]
-match.app_id = '^dev\.noctalia\.luciole-chooser$'
+match.app_id = '(^dev\.noctalia\.luciole-chooser$|^org\.kde\.kdeconnect\.daemon$)'
 default_floating = true
 default_floating_size_px = { width = 900, height = 700 }
 
