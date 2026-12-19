@@ -46,6 +46,7 @@
         config = {
           osc = "no";
           border = "no";
+          idle = "no";
           msg-color = "yes";
           msg-module = "yes";
           save-watch-history = "yes";
