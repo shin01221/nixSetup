@@ -146,8 +146,14 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
   linear. `brightnesscontrol.sh` and `power-toggle` auto-detect `amdgpu_bl*`
   instead of hardcoding `amdgpu_bl1`. Revisit once a 7.3.y/7.4 kernel carries
   the ABM fix. Upstream tracking:
-  https://gitlab.freedesktop.org/drm/amd/-/issues/6111 (no fix merged as of
-  2026-12-03; 7.3.7 and 7.4-rc5 still affected).
+  https://gitlab.freedesktop.org/drm/amd/-/issues/6111 and the matching
+  Renoir/BOE 0x08E8 report
+  https://gitlab.freedesktop.org/drm/amd/-/issues/6099 (re-checked
+  2026-12-19: both still open, no fix merged; mainline 7.4-rc7 and the
+  drm-amdgpu-next/drm-amdgpu-fixes branches as of 2026-12-15/16 still gate
+  `abm_feature_support()` on panel type and derive panel type from the DPCD
+  OLED bit. The 2026-12-15 ABM series only hides the ABM property when ABM
+  cannot work; it does not restore the backlight).
 
 ## 2026-12-03 — `rm_acpi_notify` hard-locks: use the open NVIDIA modules
 
