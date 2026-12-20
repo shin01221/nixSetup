@@ -75,19 +75,9 @@
         });
       '';
 
-      systemd.user.services.polkit-gnome-authentication-agent-1 = {
-        description = "polkit-gnome-authentication-agent-1";
-        wantedBy = [ "graphical-session.target" ];
-        wants = [ "graphical-session.target" ];
-        after = [ "graphical-session.target" ];
-        serviceConfig = {
-          Type = "simple";
-          ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
-          Restart = "on-failure";
-          RestartSec = 1;
-          TimeoutStopSec = 10;
-        };
-      };
+      # Noctalia Shell's built-in polkit agent (noctalia.toml polkit_agent = true)
+      # handles authorization. Installing polkit_gnome would ship an XDG autostart
+      # entry that races with it, so the GNOME agent is intentionally not enabled.
 
       environment.systemPackages = with pkgs; [
         inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
@@ -95,7 +85,6 @@
         gpu-screen-recorder
         wl-clipboard
         mpvpaper
-        polkit_gnome
       ];
     };
 }
