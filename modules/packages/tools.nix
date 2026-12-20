@@ -28,6 +28,7 @@
         tree
         eza
         fastfetch
+        onefetch
         nitch
         nixfmt
         blueman
