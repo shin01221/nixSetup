@@ -191,7 +191,7 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
 - **Why it matters:** `search.nixos.org` resolves to Netlify edge IPs the ISP
   blackholes (both `35.157.26.135` and `63.176.8.218` time out; the same site
   via Tor returns 200). NixHub (`search.devbox.sh`) rejects Tor exits with
-  403, so proxying *everything* through Tor breaks `nix(action="cache")` and
+  403, so proxying _everything_ through Tor breaks `nix(action="cache")` and
   `nix_versions`.
 - **Prescription:** `lib/tor-sites.nix` is the single list of blackholed
   domains. `modules/services/network.nix` enables `services.privoxy` when
@@ -274,7 +274,7 @@ sections here; `/evolve` reviews them. Keep secrets out of this file.
   survives parsing. Keep that block when changing the pin. Escape any future
   sudoers command containing `#`.
 - **Rollback path when sudoers is already broken:** the narrow rules still
-  allow generation switching. `nixos-rebuild switch --rollback` does *not*
+  allow generation switching. `nixos-rebuild switch --rollback` does _not_
   work under `sudo -n` from an agent shell: it evaluates `<nixpkgs/nixos>` and
   fails with `file 'nixos-config' was not found in the Nix search path`. Use
   the two narrower rules instead:
