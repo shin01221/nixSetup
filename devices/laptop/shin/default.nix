@@ -53,6 +53,7 @@ let
     "wlr-which-key"
     "opencode"
     "calibre"
+    "neovide"
   ];
 
   hostFeatures = nixosFeatures ++ homeFeatures;
