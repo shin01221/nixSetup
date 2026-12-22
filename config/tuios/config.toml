@@ -508,8 +508,8 @@ description = 'Open a project'
 [[keybindings.command]]
 key = 'prefix+w'
 type = 'shell'
-command = 'next=$(tuios list-workspaces --json | python3 -c "import json,sys; print(json.load(sys.stdin)[\"current_workspace\"] % 9 + 1)"); tuios select-workspace $next && tuios new-window --workspace $next; tuios refresh-dock custom/workspaces_center >/dev/null 2>&1 || true'
-description = 'New window in next workspace'
+command = 'next=$(tuios list-workspaces --json | python3 -c "import json,sys; d=json.load(sys.stdin); c=d[\"current_workspace\"]; n={w[\"workspace\"]:w[\"window_count\"] for w in d[\"workspaces\"]}; o=[(c+i-1)%9+1 for i in range(1,10)]; print(next((x for x in o if n.get(x,0)==0), o[0]))"); tuios select-workspace $next && tuios new-window --workspace $next; tuios refresh-dock custom/workspaces_center >/dev/null 2>&1 || true'
+description = 'New window in next empty workspace'
 
 [[keybindings.command]]
 key = 'prefix+n'
