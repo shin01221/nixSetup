@@ -1216,7 +1216,21 @@
         };
       };
 
-      xdg.configFile."noctalia/templates".source = ../config/noctalia/templates;
+      # Symlink each template individually so the templates directory stays a
+      # real directory and individual templates can be updated independently.
+      xdg.configFile =
+        lib.mapAttrs' (
+          name: _:
+          lib.nameValuePair "noctalia/templates/${name}" {
+            source = templateDir + "/${name}";
+          }
+        ) (lib.filterAttrs (_: type: type == "regular") (builtins.readDir templateDir));
+
+      home.activation.replaceNoctaliaTemplatesDir = lib.hm.dag.entryBefore [ "linkGeneration" ] ''
+        if [ -L "${configDir}/templates" ]; then
+          run rm -f "${configDir}/templates"
+        fi
+      '';
 
       # The old module linked the whole palettes directory to the Nix store.
       # customPalettes now links individual files, so drop that legacy
