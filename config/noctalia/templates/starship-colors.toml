@@ -1,96 +1,57 @@
-# Get editor completions based on the config schema
-"$schema" = "https://starship.rs/config-schema.json"
-# ############
-#   Notes   #
-# ############
-# This config assumes you have a Nerd Font installed and enabled in your terminal.
-# I use 'FiraCode Nerd Font Mono', but you should be able to use any Nerd Font you like.
-# ###############
-#   Settings   #
-# ###############
+# ==============================================================================
+#  Preset: Kanagawa Chroma Crest (Akebono Daybreak Edition)
+#  Inspired by: Katsushika Hokusai (c. 1831) - the Great Wave at first light
+#  Adapted for Noctalia / Matugen: all palette colors come from theme roles.
+# ==============================================================================
+# glyph-stacking: gradient
+# The prompt steps from the terminal background through the secondary
+# container for the OS, surface_container_high for the directory, a toned-down
+# container accent for git, and surface_container_highest for languages. Every
+# segment boundary uses a single  glyph; seams take the previous segment's
+# background via prev_bg, and the first seam uses the terminal background so
+# it blends into the terminal.
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
 # Inserts a blank line between shell prompts
 add_newline = true
 # Maximum time it may take to produce the prompt
 command_timeout = 3000
-# #######################
-#   Webber's colours   #
-# #######################
-# Bright pink: (bg:{{colors.primary.default.hex}} fg:{{colors.on_primary.default.hex}})
-# Middle pink, bright text: (bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}})
-# Middle pink, faded text: (bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}})
-# Dark pink, regular text: (bg:{{colors.secondary_container.default.hex}} fg:{{colors.on_secondary_container.default.hex}})
-# Dark pink, highlighted: (bg:{{colors.secondary_container.default.hex}} fg:{{colors.primary.default.hex}})
-# ##############
-#   Prompts   #
-# ##############
-# Right prompt. This is displayed on the right side of the terminal.
-# Colours (i.e. bg and fg) are always listed from left to right.
-#
-# Note: Not supported in Powershell
-# @see: https://starship.rs/advanced-config/#enable-right-prompt
-# Left prompt. This is displayed on the left side of the terminal.
-# Colours (i.e. bg and fg) are always listed from left to right.
+
 format = """
-[](bg:#transparent fg:{{colors.primary.default.hex}})\
+[](fg:color_bg bg:color_s0)\
 $os\
-[](fg:{{colors.primary.default.hex}} bg:{{colors.primary_container.default.hex}})\
+[](fg:prev_bg bg:color_s1)\
+
 $directory\
-${custom.pregit}\
-$git_branch\
-$git_state\
-$git_status\
-${custom.postgit}\
-${custom.nogit}\
-$package\
-$python\
-$lua\
-$c\
-$elixir\
-$elm\
-$golang\
-$gradle\
-$haskell\
-$java\
-$julia\
-$nodejs\
-$bun\
-$nim\
-$rust\
-$scala\
-$docker_context\
-$character\
-"""
+([](fg:prev_bg bg:color_s4)$git_branch$git_state$git_status)\
+([](fg:prev_bg bg:color_s3)$package${custom.nix}$python$lua$c$elixir$elm$golang$gradle$haskell$java$julia$nodejs$bun$nim$rust$scala$deno$docker_context$aws$conda$dart$haxe$kotlin$ocaml$perl$php$rlang$ruby$swift$zig$nix_shell)\
+[](fg:prev_bg bg:transparent)\
 
-# #######################
-#   Special sections   #
-# #######################
+\n$character"""
 
-# Exit code indicator
-[character]  # The name of the module we are configuring is 'character'
-success_symbol = "[](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[](bold bg:{{colors.primary.default.hex}} fg:{{colors.on_primary.default.hex}})[](fg:{{colors.primary.default.hex}} bg:transparent)"
-error_symbol = "[](bg:{{colors.primary_container.default.hex}} fg:{{colors.error.default.hex}})[](bold bg:{{colors.error.default.hex}} fg:{{colors.on_error.default.hex}})[](fg:{{colors.error.default.hex}} bg:transparent)"
-vimcmd_symbol = "[](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[](bold bg:{{colors.primary.default.hex}} fg:{{colors.on_primary.default.hex}})[](fg:{{colors.primary.default.hex}} bg:transparent)"
-format = "$symbol "
+palette = 'noctalia'
 
-# cross-platform way to check if we are in a git repo, takes 200ms
-[custom.nogit]
-when = ''' git rev-parse --git-dir ; test $? = False '''
-format = "[ ](bg:{{colors.primary_container.default.hex}})"
-disabled = true
+[palettes.noctalia]
+color_bg   = '{{colors.terminal_background.default.hex}}'
+color_s0   = '{{colors.secondary_container.default.hex}}'
+color_s1   = '{{colors.surface_container_high.default.hex}}'
+color_s2   = '{{colors.surface_container.default.hex}}'
+color_s3   = '{{colors.surface_container_highest.default.hex}}'
+color_s4   = '{{colors.tertiary_container.default.hex}}'
+color_t0   = '{{colors.on_secondary_container.default.hex}}'
+color_t1   = '{{colors.on_surface.default.hex}}'
+color_t2   = '{{colors.on_surface.default.hex}}'
+color_t3   = '{{colors.on_surface.default.hex}}'
+color_t4   = '{{colors.on_tertiary_container.default.hex}}'
+color_tide = '{{colors.tertiary.default.hex}}'
+color_seal = '{{colors.error.default.hex}}'
 
-# Either `Administrator`, `root` or the current user's username.
-[username]
-show_always = true
-style_user = "bg:{{colors.primary.default.hex}} fg:{{colors.on_primary.default.hex}}"
-style_root = "bg:{{colors.primary.default.hex}} fg:{{colors.on_primary.default.hex}}"
-format = "[ $user]($style)"
-disabled = false
-
-# Displays a symbol that represents the current operating system
+# 1. THE DEEP
 [os]
-style = "bg:{{colors.primary.default.hex}} fg:{{colors.on_primary.default.hex}}"
-format = "[死Shin]($style)"
-disabled = false  # This doesn't work in pwsh in Webstorm terminal.
+disabled = false
+style = "bg:color_s0 fg:color_t0 bold"
+format = '[ 死Shin ]($style)'
 
 [os.symbols]
 Alpaquita = " "
@@ -139,10 +100,18 @@ Unknown = " "
 Void = " "
 Windows = "󰍲 "
 
-# The current directory
+# Either `Administrator`, `root` or the current user's username.
+[username]
+show_always = true
+style_user = "bg:color_s0 fg:color_t0"
+style_root = "bg:color_s0 fg:color_t0"
+format = "[ $user]($style)"
+disabled = false
+
+# 2. THE RISING SWELL
 [directory]
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[ $path ]($style)"
+style = "bg:color_s1 fg:color_t1 bold"
+format = "[ 󰲋 $path ]($style)"
 truncation_length = 2
 truncation_symbol = ""
 
@@ -152,40 +121,26 @@ ssh_symbol = ""
 [memory_usage]
 symbol = "󰍛"
 
-[time]
-disabled = false
-time_format = "%R"  # Hour:Minute Format
-style = "bg:{{colors.primary_container.default.hex}}"
-format = "[$time]($style)"
-
-# ######################
-#   Version control   #
-# ######################
-
+# 3. THE CURLING WATER
 [git_branch]
-symbol = "[](bg:{{colors.inverse_primary.default.hex}})"
-style = "bg:{{colors.inverse_primary.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[](fg:{{colors.primary_container.default.hex}} bg:{{colors.inverse_primary.default.hex}})[ $symbol](bg:{{colors.inverse_primary.default.hex}} fg:{{colors.primary.default.hex}})[ $branch ]($style)"
+symbol = " "
+style = "bg:color_s4 fg:color_t4 bold"
+format = '[ $symbol$branch ]($style)'
 
 [git_state]
 format = '[\($state( $progress_current of $progress_total)\)]($style) '
-cherry_pick = "[🍒 PICKING](bg:{{colors.inverse_primary.default.hex}} fg:bold red)"
-rebase = "[ REBASING](bg:{{colors.inverse_primary.default.hex}} fg:bold green)"
-merge = "[ MERGING](bg:{{colors.inverse_primary.default.hex}} fg:bold yellow)"
-bisect = "[🔍 BISECTING](bg:{{colors.inverse_primary.default.hex}} fg:bold blue)"
-am = "[AM](bg:{{colors.inverse_primary.default.hex}} fg:bold green)"
-am_or_rebase = "[AM/REBASE](bg:{{colors.inverse_primary.default.hex}} fg:bold green)"
-revert = "[󰕍 REVERTING](bg:{{colors.inverse_primary.default.hex}} fg:bold red)"
-
-[git_metrics]
-added_style = "bg:{{colors.secondary_container.default.hex}} fg:{{colors.tertiary.default.hex}}"
-deleted_style = "bg:{{colors.secondary_container.default.hex}} fg:{{colors.error.default.hex}}"
-format = "([+$added ]($added_style))([-$deleted ]($deleted_style))"
-disabled = false
+style = "bg:color_s4 fg:color_t4 bold"
+cherry_pick = "[🍒 PICKING](bg:color_s4 fg:color_t4 bold)"
+rebase = "[ REBASING](bg:color_s4 fg:color_t4 bold)"
+merge = "[ MERGING](bg:color_s4 fg:color_t4 bold)"
+bisect = "[🔍 BISECTING](bg:color_s4 fg:color_t4 bold)"
+am = "[AM](bg:color_s4 fg:color_t4 bold)"
+am_or_rebase = "[AM/REBASE](bg:color_s4 fg:color_t4 bold)"
+revert = "[󰕍 REVERTING](bg:color_s4 fg:color_t4 bold)"
 
 [git_status]
-style = "bg:{{colors.inverse_primary.default.hex}} fg:{{colors.primary.default.hex}}"
-conflicted = "="  # This branch has merge conflicts.
+style = "bg:color_s4 fg:color_t4 bold"
+conflicted = "="
 ahead = ""
 behind = ""
 diverged = "󱡷"
@@ -196,7 +151,7 @@ modified = ""
 staged = ""
 renamed = "»"
 deleted = "✘"
-format = "([($all_status )($ahead_behind )]($style))[](bg:{{colors.inverse_primary.default.hex}} fg:{{colors.primary_container.default.hex}})"
+format = '([$all_status$ahead_behind ]($style))'
 
 [fossil_branch]
 symbol = ""
@@ -207,158 +162,170 @@ symbol = ""
 [pijul_channel]
 symbol = ""
 
-# ###########################
-#   Contexts (canonical)   #
-# ###########################
+# Nix project indicator (Starship has no built-in Nix language module).
+[custom.nix]
+command = "echo nix"
+when = "test -f flake.nix || test -f default.nix || test -f shell.nix || test -f devenv.nix"
+symbol = ""
+style = "bg:color_s3 fg:color_t3"
+format = "[ $symbol ]($style)"
 
+# 4. THE CREST (languages and contexts ride the foam)
 [nodejs]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [bun]
 symbol = "󰅟"
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [docker_context]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ (context) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ (context) ]($style)"
 
 [package]
 format = "($style)[> $symbol$version ]($style)"
 symbol = "📦 "
 version_format = "v${raw}"
-style = "bold 208 bg:{{colors.primary_container.default.hex}}"
+style = "bold bg:color_s3 fg:color_t3"
 display_private = false
 disabled = true
-# ###############
-#   Contexts   #
-# ###############
 
 [aws]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [c]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [conda]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [dart]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
+
+[deno]
+symbol = ""
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [elixir]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [elm]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [golang]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [gradle]
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [haskell]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [haxe]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [java]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [julia]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [kotlin]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [lua]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [ocaml]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [perl]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [php]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [python]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [rlang]
 symbol = "󰟔"
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [ruby]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [rust]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [scala]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [swift]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [zig]
 symbol = ""
-style = "bg:{{colors.primary_container.default.hex}} fg:{{colors.on_primary_container.default.hex}}"
-format = "[$symbol](bg:{{colors.primary_container.default.hex}} fg:{{colors.primary.default.hex}})[ ($version) ]($style)"
-
-# ############
-#   Other   #
-# ############
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
 
 [nix_shell]
 symbol = ""
+style = "bg:color_s3 fg:color_t3"
+format = "[$symbol](bg:color_s3 fg:color_t3)[ ($version) ]($style)"
+
+# THE SEAL
+[character]
+success_symbol = "[≈](bold color_tide)[❯](bold color_s4)"
+error_symbol = "[≈❯](bold color_seal)"
+vimcmd_symbol = "[≈](bold color_tide)[](bold color_s4)"
+format = "$symbol "
