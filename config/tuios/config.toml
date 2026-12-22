@@ -705,23 +705,33 @@ gui_command = ''
 new_window_when_empty = true
 
 [dock]
-left = ['mode', 'custom/session', 'tape']
+left = ['custom/mode', 'custom/session', 'tape']
 center = ['custom/workspaces_center']
 right = ['custom/window_title']
 
 [dock.clock]
 [dock.custom]
+[dock.custom.mode]
+command = '~/.config/tuios/dock/mode.sh'
+refresh = '1s'
+max-width = 32
+bg = 'bg'
+
 [dock.custom.session]
-command = "tuios session-info | awk '/^session/{print $2}'"
-refresh = 'event:after-focus-change,after-attach,after-detach'
+command = '~/.config/tuios/dock/session.sh'
+refresh = '1s'
+max-width = 40
+bg = 'bg'
 
 [dock.custom.window_title]
 command = '~/.config/tuios/dock/window-title.sh'
 refresh = 'event:after-focus-change,after-new-window,after-close-window,after-workspace-switch,after-command-finished'
 on-click = '~/.config/tuios/dock/window-title-toggle.sh'
 max-width = 60
+bg = 'bg'
 
 [dock.custom.workspaces_center]
 command = '~/.config/tuios/dock/workspaces-center.sh'
 refresh = 'event:after-workspace-switch,after-focus-change,after-new-window,after-close-window,after-command-finished,after-attach'
 max-width = 40
+bg = 'bg'
