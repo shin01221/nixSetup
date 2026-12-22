@@ -1,5 +1,5 @@
 # Theming
-font: JetBrainsMono Nerd Font 12
+font: @FONT@
 background: "#1f1f28e6"
 color: "#dcd7ba"
 border: "#c4b28a"
