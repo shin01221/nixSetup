@@ -1,4 +1,4 @@
-{ pkgs, wm ? "auto", enablePowerToggle ? true, enableFocusLast ? false }:
+{ pkgs, wm ? "auto", enablePowerToggle ? true, enableFocusLast ? false, enableTmux ? false }:
 let
   lib = pkgs.lib;
 
@@ -27,6 +27,9 @@ pkgs.stdenv.mkDerivation {
       ''}
       ${lib.optionalString (!enableFocusLast) ''
       [ "$name" = "focus-last.sh" ] && continue
+      ''}
+      ${lib.optionalString (!enableTmux) ''
+      [ "$name" = "tmux-hook.bash" ] && continue
       ''}
       cp -a "$f" $out/bin/
     done

@@ -17,8 +17,10 @@
 
       enableFocusLast = builtins.elem "umbriel" hostFeatures;
 
+      enableTmux = builtins.elem "tmux" hostFeatures;
+
       scripts = pkgs.callPackage ../pkgs/scripts {
-        inherit wm enablePowerToggle enableFocusLast;
+        inherit wm enablePowerToggle enableFocusLast enableTmux;
       };
     in
     {
