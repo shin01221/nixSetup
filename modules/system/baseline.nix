@@ -12,6 +12,7 @@
     }:
     let
       userName = config.workstation.baseline.userName;
+      fonts = import ../../lib/fonts.nix { inherit pkgs; };
       hasFeature = name: builtins.elem name hostFeatures;
       usesKopuz = hasFeature "audio";
       usesNoctalia = builtins.any hasFeature [ "umbriel" "niri" "hypr" "luciole" ];
@@ -131,28 +132,22 @@
 
         fonts = {
           enableDefaultPackages = true;
-          packages = with pkgs; [
-            nerd-fonts.jetbrains-mono
-            inter
-            ((pkgs.unstable or pkgs).noto-fonts.override {
-              # "Noto Sans Arabic" alone leaves the "Noto Sans" family in
-              # fonts.fontconfig.defaultFonts uninstalled, so fontconfig falls
-              # back to Noto Sans CJK for anything that asks for it.
-              variants = [
-                "Noto Sans"
-                "Noto Sans Arabic"
-              ];
-            })
-          ];
+          # Install whatever lib/fonts.nix names, including fonts not already on
+          # the system.
+          packages = fonts.packages;
           fontconfig = {
             enable = true;
             defaultFonts = {
               sansSerif = [
-                "Inter"
+                fonts.sans.family
+                fonts.arabic.family
                 "Noto Sans"
               ];
-              serif = [ "Noto Serif" ];
-              monospace = [ "JetBrainsMono Nerd Font" ];
+              serif = [
+                fonts.serif.family
+                "Noto Naskh Arabic"
+              ];
+              monospace = [ fonts.mono.family ];
             };
           };
           fontDir.enable = true;

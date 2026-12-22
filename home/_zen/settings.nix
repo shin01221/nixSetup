@@ -2,9 +2,53 @@
   self,
   lib,
   config,
+  pkgs,
   ...
 }:
 let
+  fonts = import ../../lib/fonts.nix { inherit pkgs; };
+  join = lib.concatStringsSep ", ";
+
+  # Firefox/Zen does not always fall back to fontconfig's CJK choices, so
+  # give every CJK language group explicit Noto CJK fallbacks after the
+  # configured Latin family.
+  cjkLangs = {
+    ja = "JP";
+    ko = "KR";
+    "zh-CN" = "SC";
+    "zh-TW" = "TC";
+    "zh-HK" = "HK";
+  };
+
+  fontPrefs =
+    {
+      "font.default.x-western" = "sans-serif";
+      "font.name.monospace.x-western" = fonts.mono.family;
+      "font.name.sans-serif.x-western" = fonts.sans.family;
+      "font.name.serif.x-western" = fonts.serif.family;
+
+      # Keep Zen's default content sizes (proportional 16, monospace 12).
+      "font.size.variable.x-western" = 16;
+      "font.size.monospace.x-western" = 12;
+
+      "font.name-list.monospace.x-unicode" = join ([ fonts.mono.family ] ++ map (s: "Noto Sans Mono CJK ${s}") (builtins.attrValues cjkLangs) ++ [ fonts.arabic.family ]);
+      "font.name-list.sans-serif.x-unicode" = join ([ fonts.sans.family ] ++ map (s: "Noto Sans CJK ${s}") (builtins.attrValues cjkLangs) ++ [ fonts.arabic.family ]);
+      "font.name-list.serif.x-unicode" = join ([ fonts.serif.family ] ++ map (s: "Noto Serif CJK ${s}") (builtins.attrValues cjkLangs) ++ [ "Noto Naskh Arabic" ]);
+
+      "font.default.ar" = "sans-serif";
+      "font.name.sans-serif.ar" = fonts.arabic.family;
+      "font.name.serif.ar" = "Noto Naskh Arabic";
+      "font.name.monospace.ar" = fonts.arabic.family;
+      "font.name-list.sans-serif.ar" = join [ fonts.arabic.family fonts.sans.family ];
+      "font.name-list.monospace.ar" = join [ fonts.arabic.family fonts.mono.family ];
+      "font.name-list.serif.ar" = join [ "Noto Naskh Arabic" fonts.serif.family ];
+    }
+    // lib.concatMapAttrs (lang: suffix: {
+      "font.name-list.monospace.${lang}" = join [ fonts.mono.family "Noto Sans Mono CJK ${suffix}" ];
+      "font.name-list.sans-serif.${lang}" = join [ fonts.sans.family "Noto Sans CJK ${suffix}" ];
+      "font.name-list.serif.${lang}" = join [ fonts.serif.family "Noto Serif CJK ${suffix}" ];
+    }) cjkLangs;
+
   lock-false = {
     Value = false;
     Status = "locked";
@@ -24,6 +68,9 @@ in
 
   "zen.watermark.enabled" = false;
   "zen.welcome-screen.seen" = true;
+
+  # Use the configured fonts on pages instead of letting sites choose their own.
+  "browser.display.use_document_fonts" = 0;
 
   # enable custom userchrome
   "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
@@ -254,3 +301,4 @@ in
     };
   };
 }
+// fontPrefs

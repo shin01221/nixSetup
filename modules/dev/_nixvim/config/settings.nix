@@ -1,5 +1,7 @@
-{ ... }:
-
+{ pkgs, ... }:
+let
+  fonts = import ../../../../lib/fonts.nix { inherit pkgs; };
+in
 {
   config = {
     extraConfigLuaPre = ''
@@ -10,7 +12,7 @@
 
       if vim.g.neovide then
         vim.g.neovide_theme = "dark"
-        vim.o.guifont = "DejaVu Sans Mono:h11"
+        vim.o.guifont = "${fonts.mono.family}:h${toString fonts.mono.size}"
         vim.g.neovide_padding_top = 0
         vim.g.neovide_padding_right = 20
         vim.g.neovide_padding_left = 20

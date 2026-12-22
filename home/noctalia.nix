@@ -46,6 +46,12 @@
 
       configDir = "${config.xdg.configHome}/noctalia";
       stateDir = "${config.xdg.stateHome}/noctalia";
+      fonts = import ../lib/fonts.nix { inherit pkgs; };
+
+      # The qt5ct/qt6ct main configs are generated from Home Manager's
+      # qt.qt5ctSettings/qt.qt6ctSettings options in home/theming.nix.
+      # Noctalia's builtin qt template still renders the two color scheme
+      # files referenced by color_scheme_path.
     in
     {
       programs.noctalia = {
@@ -73,7 +79,7 @@
               center = [ "widget_2" "gamermode" "bar_2" ];
               enabled = true;
               end = [ "recorder_2" "badge" "indicator" ];
-              font_family = "DejaVu Sans Mono";
+              font_family = fonts.mono.family;
               margin_ends = 600;
               position = "bottom";
               reserve_space = false;
@@ -681,7 +687,7 @@
             date_format = "%A, %x";
             disable_mipmaps = false;
             external_ip_enabled = true;
-            font_family = "DejaVu Sans Mono";
+            font_family = fonts.mono.family;
             greeter_sync = {
               auto_sync = true;
             };

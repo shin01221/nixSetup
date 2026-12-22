@@ -47,7 +47,7 @@ in
                 id = 0;
                 name = "default";
                 isDefault = true;
-                settings = import ./settings.nix { inherit self lib config; };
+                settings = import ./settings.nix { inherit self lib config pkgs; };
                 bookmarks = import ./bookmarks.nix;
                 search = import ./search.nix { inherit self pkgs; };
                 mods = [
