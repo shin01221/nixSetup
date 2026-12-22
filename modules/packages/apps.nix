@@ -26,7 +26,6 @@
         _7zz
         unrar
         wayscriber
-        calibre
         qbittorrent
         kdePackages.kio-extras
         libmtp

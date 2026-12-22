@@ -52,6 +52,7 @@ let
     "noctalia"
     "wlr-which-key"
     "opencode"
+    "calibre"
   ];
 
   hostFeatures = nixosFeatures ++ homeFeatures;

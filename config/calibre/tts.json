@@ -1,0 +1,7 @@
+{
+  "engines": {
+    "piper": {
+      "sentence_delay": 0.05
+    }
+  }
+}

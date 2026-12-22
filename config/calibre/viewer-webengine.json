@@ -1,0 +1,15 @@
+{
+  "session_data": {
+    "base_font_size": 28,
+    "highlight_style": {
+      "kind": "color",
+      "type": "builtin",
+      "which": "purple"
+    },
+    "standalone_font_settings": {
+      "serif_family": "@SERIF@",
+      "sans_family": "@SANS@",
+      "mono_family": "@MONO@"
+    }
+  }
+}
