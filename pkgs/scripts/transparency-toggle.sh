@@ -39,8 +39,26 @@ detect_wm() {
     fi
 }
 
+# Capsule groups carry their own opacity rather than inheriting
+# bar.main.capsule_opacity. Only the array can be overridden through
+# config-set, so read the effective array, rewrite its opacity fields, and
+# write it back.
+noctalia_set_capsule_group_opacity() {
+    local opacity="$1" groups
+    command -v noctalia >/dev/null 2>&1 || return 0
+    groups="$(noctalia msg config-get bar.main.capsule_group 2>/dev/null)" || return 0
+    case "$groups" in
+        \[*) ;;
+        *) return 0 ;;
+    esac
+    groups="$(printf '%s\n' "$groups" |
+        sed -E "s/(opacity[[:space:]]*=[[:space:]]*)[0-9]+(\.[0-9]+)?/\1${opacity}/g" |
+        tr '\n' ' ')"
+    noctalia msg config-set bar.main.capsule_group "$groups" >/dev/null 2>&1 || true
+}
+
 noctalia_set_opacity() {
-    local bg="$1" capsule="$2" card="$3"
+    local bg="$1" capsule="$2" card="$3" blur="${4:-true}"
     command -v noctalia >/dev/null 2>&1 || return 0
 
     local path
@@ -53,9 +71,15 @@ noctalia_set_opacity() {
         noctalia msg config-set "$path" "$bg" >/dev/null 2>&1 || true
     done
 
+    # The main bar's palette-colored segments stay fully opaque so the bar
+    # background opacity and blur can toggle without tinting the segment
+    # palette roles with the wallpaper behind them.
     noctalia msg config-set bar.main.capsule_opacity "$capsule" >/dev/null 2>&1 || true
+    noctalia msg config-set bar.main.compositor_blur "$blur" >/dev/null 2>&1 || true
+    noctalia_set_capsule_group_opacity "$capsule"
 
     if [ -f "$noctaliaConf" ]; then
+        local widget
         while IFS= read -r widget; do
             [ -n "$widget" ] || continue
             noctalia msg config-set "widget.${widget}.capsule_opacity" "$capsule" >/dev/null 2>&1 || true
@@ -142,11 +166,11 @@ EOF
 toggle_niri() {
     if rg -q '^\s*//\s*include\s+"transparency\.kdl"' "$niriOverride"; then
         sd '^\s*//\s*include\s+"transparency\.kdl".*' 'include "transparency.kdl"' "$niriOverride"
-        noctalia_set_opacity 1.00 1.00 1.00
+        noctalia_set_opacity 1.00 1.00 1.00 false
         notify "Transparency off" "Niri windows and shell are opaque."
     else
         sd '^\s*include\s+"transparency\.kdl".*' '// include "transparency.kdl"' "$niriOverride"
-        noctalia_set_opacity 0.95 0.50 0.92
+        noctalia_set_opacity 0.95 1.00 0.92 true
         notify "Transparency on" "Niri windows and shell are translucent."
     fi
 }
@@ -157,12 +181,12 @@ toggle_umbriel() {
     if rg -q '^\s*"~/.config/umbriel/transparency\.toml"' "$umbrielOverride"; then
         sd '^(\s*)("~/.config/umbriel/transparency\.toml".*)' '${1}# ${2}' "$umbrielOverride"
         sd '^(\s*)#\s*("~/.config/umbriel/solid\.toml".*)' '${1}${2}' "$umbrielOverride"
-        noctalia_set_opacity 1.00 1.00 1.00
+        noctalia_set_opacity 1.00 1.00 1.00 false
         notify "Transparency off" "Umbriel windows and shell are opaque."
     else
         sd '^(\s*)#\s*("~/.config/umbriel/transparency\.toml".*)' '${1}${2}' "$umbrielOverride"
         sd '^(\s*)("~/.config/umbriel/solid\.toml".*)' '${1}# ${2}' "$umbrielOverride"
-        noctalia_set_opacity 0.95 0.50 0.92
+        noctalia_set_opacity 0.95 1.00 0.92 true
         notify "Transparency on" "Umbriel windows and shell are translucent."
     fi
 }

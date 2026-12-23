@@ -444,7 +444,7 @@ default_floating = true
 
 [[window_rule]]
 match.app_id = ['dev.noctalia.Noctalia']
-dim_behind = 0.7
+# dim_behind = 0.7
 default_pinned = true
 
 # Password managers are excluded from screenshots and recordings.
@@ -550,7 +550,10 @@ blur_optimized = true
 [[layer_rule]]
 match.namespace = "^noctalia-bar-.*"
 blur = true
-blur_ignore_alpha = 0.9
+# The main bar backing is translucent in transparent mode, so keep the blur
+# threshold at 0.01 (only fully transparent pixels are skipped) instead of
+# discarding blur wherever the bar surface is not fully opaque.
+blur_ignore_alpha = 0.01
 blur_popups = true
 blur_optimized = true
 
