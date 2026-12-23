@@ -97,7 +97,7 @@
               background_opacity = 0.95;
               border = "outline_variant";
               border_width = 0.0;
-              capsule = true;
+              capsule = false;
               capsule_fill = "surface_container";
               capsule_group = [
                 {
@@ -1040,6 +1040,7 @@
               type = "nilsonlinux/rss-notifier:badge";
             };
             bar = {
+              capsule = true;
               capsule_fill = "surface_container";
               capsule_opacity = 1.0;
               capsule_radius = 0.0;
@@ -1181,88 +1182,68 @@
               type = "volume";
             };
             pixel_cap_center_left = {
-              capsule = false;
               interactive = false;
               fg = "tertiary_container";
-              glyph = "";
               segments = "first";
               type = "shin/pixel-segments:segment";
             };
             pixel_cap_center_right = {
-              capsule = false;
               interactive = false;
               fg = "tertiary_container";
-              glyph = "";
               segments = "first";
-              type = "shin/pixel-segments:segment";
+              type = "shin/pixel-segments:segment-right";
             };
             pixel_cap_end_left = {
-              capsule = false;
               interactive = false;
               fg = "surface_container_highest";
-              glyph = "";
               segments = "first";
               type = "shin/pixel-segments:segment";
             };
             pixel_cap_end_right = {
-              capsule = false;
               interactive = false;
               fg = "surface_container_highest";
-              glyph = "";
               segments = "first";
-              type = "shin/pixel-segments:segment";
+              type = "shin/pixel-segments:segment-right";
             };
             pixel_cap_start_left = {
-              capsule = false;
               interactive = false;
               fg = "secondary_container";
-              glyph = "";
               segments = "first";
               type = "shin/pixel-segments:segment";
             };
             pixel_seam_end_clock_g1 = {
               bg = "surface_container";
-              capsule = false;
               interactive = false;
               fg = "surface_container_high";
-              glyph = "";
               segments = "both";
-              type = "shin/pixel-segments:segment";
+              type = "shin/pixel-segments:segment-right";
             };
             pixel_seam_end_g1_status = {
               bg = "surface_container";
-              capsule = false;
               interactive = false;
               fg = "surface_container_highest";
-              glyph = "";
               segments = "both";
               type = "shin/pixel-segments:segment";
             };
             pixel_seam_end_tray_clock = {
               bg = "surface_container_high";
-              capsule = false;
               interactive = false;
               fg = "surface_container_highest";
-              glyph = "";
               segments = "both";
-              type = "shin/pixel-segments:segment";
+              type = "shin/pixel-segments:segment-right";
             };
             pixel_seam_start_g2_bar = {
-              capsule = false;
               interactive = false;
               fg = "surface_container_high";
-              glyph = "";
               segments = "first";
-              type = "shin/pixel-segments:segment";
+              type = "shin/pixel-segments:segment-right";
             };
             pixel_seam_start_shin_g2 = {
               bg = "surface_container_high";
-              capsule = false;
               interactive = false;
               fg = "secondary_container";
-              glyph = "";
               segments = "both";
-              type = "shin/pixel-segments:segment";
+              type = "shin/pixel-segments:segment-right";
             };
             ram = {
               color = "on_primary_container";
@@ -1280,9 +1261,8 @@
             };
             segment = {
               bg = "surface_container_high";
-              capsule = false;
+              interactive = false;
               fg = "on_tertiary";
-              glyph = "";
               type = "shin/pixel-segments:segment";
             };
             spacer = {
@@ -1293,6 +1273,7 @@
               type = "spacer";
             };
             status = {
+              capsule = true;
               capsule_fill = "surface_container_highest";
               capsule_opacity = 1.0;
               capsule_radius = 0.0;

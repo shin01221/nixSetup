@@ -10,14 +10,6 @@
         "second": "Second segment only"
       }
     },
-    "glyph": {
-      "label": "Glyph",
-      "description": "Pixelated glyph shape",
-      "options": {
-        "right": "Right-facing ()",
-        "left": "Left-facing ()"
-      }
-    },
     "fg": {
       "label": "First segment color",
       "description": "Glyph ink color: the previous/left segment in a two-color seam"
