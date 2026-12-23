@@ -33,6 +33,12 @@
             "flakes"
           ];
           auto-optimise-store = true;
+          # zapfast's cargoLock fetches its git deps with builtins.fetchGit
+          # at eval time; with the default 1h TTL every expiry risks a
+          # 135s-per-repo stall when GitHub's git endpoint blackholes.
+          # Cached refs are fine for 30 days.
+          tarball-ttl = 2592000;
+          connect-timeout = 10;
           extra-substituters =
             lib.optionals usesKopuz [ "https://kopuz.cachix.org" ]
             ++ lib.optionals usesNoctalia [ "https://noctalia.cachix.org" ];
