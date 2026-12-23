@@ -1,0 +1,55 @@
+# Starship-style pixelated segment cell for the Noctalia bar.
+# Renders a single PUA glyph (/) as a two-color seam or a single-color edge.
+id = "shin/pixel-segments"
+name = "Pixel Segments"
+version = "1.1.0"
+plugin_api = 43
+author = "shin"
+license = "MIT"
+icon = "layout-align-left"
+description = "Pixelated segment caps and seams styled after the Starship prompt."
+tags = ["bar", "decorative"]
+dependencies = []
+
+[[widget]]
+id = "segment"
+entry = "widget.luau"
+
+  [[widget.setting]]
+  key = "segments"
+  type = "select"
+  label_key = "settings.segments.label"
+  description_key = "settings.segments.description"
+  default = "both"
+  options = [
+    { value = "both", label_key = "settings.segments.options.both" },
+    { value = "first", label_key = "settings.segments.options.first" },
+    { value = "second", label_key = "settings.segments.options.second" },
+  ]
+
+  [[widget.setting]]
+  key = "glyph"
+  type = "select"
+  label_key = "settings.glyph.label"
+  description_key = "settings.glyph.description"
+  default = ""
+  options = [
+    { value = "", label_key = "settings.glyph.options.right" },
+    { value = "", label_key = "settings.glyph.options.left" },
+  ]
+
+  [[widget.setting]]
+  key = "fg"
+  type = "color"
+  label_key = "settings.fg.label"
+  description_key = "settings.fg.description"
+  default = "on_surface"
+  visible_when = { key = "segments", values = ["both", "first"] }
+
+  [[widget.setting]]
+  key = "bg"
+  type = "color"
+  label_key = "settings.bg.label"
+  description_key = "settings.bg.description"
+  default = "surface_container"
+  visible_when = { key = "segments", values = ["both", "second"] }

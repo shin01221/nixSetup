@@ -1,0 +1,30 @@
+{
+  "title": "Pixel Segments",
+  "settings": {
+    "segments": {
+      "label": "Segments",
+      "description": "Draw both adjoining segments as a two-color seam, or only one segment's color as a single-color edge",
+      "options": {
+        "both": "Both segments",
+        "first": "First segment only",
+        "second": "Second segment only"
+      }
+    },
+    "glyph": {
+      "label": "Glyph",
+      "description": "Pixelated glyph shape",
+      "options": {
+        "right": "Right-facing ()",
+        "left": "Left-facing ()"
+      }
+    },
+    "fg": {
+      "label": "First segment color",
+      "description": "Glyph ink color: the previous/left segment in a two-color seam"
+    },
+    "bg": {
+      "label": "Second segment color",
+      "description": "Cell fill color: the next/right segment in a two-color seam"
+    }
+  }
+}

@@ -39,6 +39,12 @@
           location = "${inputs.noctalia-plugins-community}";
           enabled = true;
         }
+        {
+          name = "shin-local";
+          kind = "path";
+          location = "${../config/noctalia/local-plugins}";
+          enabled = true;
+        }
       ];
 
       homeDir = config.home.homeDirectory;
@@ -97,49 +103,67 @@
                 {
                   accordion = false;
                   accordion_direction = "end";
+                  border = "";
                   border_width = 0.0;
                   enabled = true;
-                  fill = "surface_container";
+                  fill = "tertiary_container";
+                  foreground = "on_tertiary_container";
                   id = "g3";
                   members = [ "media" "lrc_2" "cat" ];
-                  opacity = 0.5;
+                  opacity = 1.0;
                   padding = 8.0;
+                  radius = 0.0;
                 }
                 {
                   accordion = false;
                   accordion_direction = "end";
                   border = "";
-                  border_width = 1.0;
+                  border_width = 0.0;
                   enabled = true;
-                  fill = "surface_container";
+                  fill = "surface_container_high";
+                  foreground = "on_surface";
                   id = "g2";
                   members = [ "workspaces" "audio_visualizer" "cat_2" ];
-                  opacity = 0.5;
-                  padding = 6.0;
-                  radius = 8.0;
+                  opacity = 1.0;
+                  padding = 8.0;
+                  radius = 0.0;
                 }
                 {
                   accordion = false;
                   accordion_direction = "end";
-                  border_width = 1.0;
+                  border = "";
+                  border_width = 0.0;
                   enabled = true;
                   fill = "surface_container";
+                  foreground = "on_surface";
                   id = "g1";
-                  members = [ "ram" "cpu" "battery" ];
-                  opacity = 0.5;
+                  members = [ "ram" "spacer_2" "cpu" "battery" ];
+                  opacity = 1.0;
                   padding = 6.0;
+                  radius = 0.0;
                 }
               ];
-              capsule_opacity = 0.5;
-              capsule_padding = 6.0;
-              capsule_thickness = 0.7599999904632568;
-              center = [ "group:g3" ];
-              color = "primary";
+              capsule_opacity = 1.0;
+              capsule_padding = 8.0;
+              capsule_radius = 0.0;
+              capsule_thickness = 0.92;
+              center = [ "pixel_cap_center_left" "group:g3" "pixel_cap_center_right" ];
+              color = "on_surface";
               concave_edge_corners = false;
               contact_shadow = false;
               dead_zone = { };
               enabled = true;
-              end = [ "tray" "clock-12h" "group:g1" "status" ];
+              end = [
+                "pixel_cap_end_left"
+                "tray"
+                "pixel_seam_end_tray_clock"
+                "clock-12h"
+                "pixel_seam_end_clock_g1"
+                "group:g1"
+                "pixel_seam_end_g1_status"
+                "status"
+                "pixel_cap_end_right"
+              ];
               font_weight = 700;
               layer = "top";
               margin_edge = 0;
@@ -155,11 +179,19 @@
               radius_top_right = 0;
               reserve_space = true;
               scale = 0.8999999761581421;
-              shadow = true;
+              shadow = false;
               show_on_workspace_switch = true;
-              start = [ "Shin" "group:g2" "bar" "kumacat" ];
+              start = [
+                "pixel_cap_start_left"
+                "Shin"
+                "pixel_seam_start_shin_g2"
+                "group:g2"
+                "segment"
+                "bar"
+                "pixel_seam_start_g2_bar"
+              ];
               thickness = 25;
-              widget_spacing = 6;
+              widget_spacing = 0;
             };
             order = [ "main" "bottom" ];
           };
@@ -657,6 +689,7 @@
               "ezio-noir/umbriel-submap"
               "darulqutni-q/github-contributions-desktop"
               "imkruma/cookie-clock"
+              "shin/pixel-segments"
             ];
             source = pluginSources;
           };
@@ -981,7 +1014,11 @@
               };
               anchor = true;
               capsule = true;
-              capsule_opacity = 0.5;
+              capsule_fill = "secondary_container";
+              capsule_opacity = 1.0;
+              capsule_padding = 10.0;
+              capsule_radius = 0.0;
+              color = "on_secondary_container";
               font_weight = 700;
               glyph = "";
               label = "死Shin  ";
@@ -1003,6 +1040,10 @@
               type = "nilsonlinux/rss-notifier:badge";
             };
             bar = {
+              capsule_fill = "surface_container";
+              capsule_opacity = 1.0;
+              capsule_radius = 0.0;
+              color = "on_surface";
               group_by_scratchpad = false;
               group_capsule = false;
               group_content = "dots";
@@ -1044,7 +1085,10 @@
             };
             "clock-12h" = {
               capsule = true;
-              capsule_opacity = 0.5;
+              capsule_fill = "surface_container_high";
+              capsule_opacity = 1.0;
+              capsule_radius = 0.0;
+              color = "on_primary_container";
               format = "{:%-I:%M %p} {:%d/%m}";
               tooltip_format = "{:%A, %B %d, %Y}";
               type = "clock";
@@ -1062,6 +1106,8 @@
             };
             cpu = {
               capsule = true;
+              color = "on_primary_container";
+              icon_color = "on_primary_container";
               scale = 1.05;
               show_value = false;
               stat = "cpu_usage";
@@ -1134,7 +1180,93 @@
               device = "output";
               type = "volume";
             };
+            pixel_cap_center_left = {
+              capsule = false;
+              interactive = false;
+              fg = "tertiary_container";
+              glyph = "";
+              segments = "first";
+              type = "shin/pixel-segments:segment";
+            };
+            pixel_cap_center_right = {
+              capsule = false;
+              interactive = false;
+              fg = "tertiary_container";
+              glyph = "";
+              segments = "first";
+              type = "shin/pixel-segments:segment";
+            };
+            pixel_cap_end_left = {
+              capsule = false;
+              interactive = false;
+              fg = "surface_container_highest";
+              glyph = "";
+              segments = "first";
+              type = "shin/pixel-segments:segment";
+            };
+            pixel_cap_end_right = {
+              capsule = false;
+              interactive = false;
+              fg = "surface_container_highest";
+              glyph = "";
+              segments = "first";
+              type = "shin/pixel-segments:segment";
+            };
+            pixel_cap_start_left = {
+              capsule = false;
+              interactive = false;
+              fg = "secondary_container";
+              glyph = "";
+              segments = "first";
+              type = "shin/pixel-segments:segment";
+            };
+            pixel_seam_end_clock_g1 = {
+              bg = "surface_container";
+              capsule = false;
+              interactive = false;
+              fg = "surface_container_high";
+              glyph = "";
+              segments = "both";
+              type = "shin/pixel-segments:segment";
+            };
+            pixel_seam_end_g1_status = {
+              bg = "surface_container";
+              capsule = false;
+              interactive = false;
+              fg = "surface_container_highest";
+              glyph = "";
+              segments = "both";
+              type = "shin/pixel-segments:segment";
+            };
+            pixel_seam_end_tray_clock = {
+              bg = "surface_container_high";
+              capsule = false;
+              interactive = false;
+              fg = "surface_container_highest";
+              glyph = "";
+              segments = "both";
+              type = "shin/pixel-segments:segment";
+            };
+            pixel_seam_start_g2_bar = {
+              capsule = false;
+              interactive = false;
+              fg = "surface_container_high";
+              glyph = "";
+              segments = "first";
+              type = "shin/pixel-segments:segment";
+            };
+            pixel_seam_start_shin_g2 = {
+              bg = "surface_container_high";
+              capsule = false;
+              interactive = false;
+              fg = "secondary_container";
+              glyph = "";
+              segments = "both";
+              type = "shin/pixel-segments:segment";
+            };
             ram = {
+              color = "on_primary_container";
+              icon_color = "on_primary_container";
               scale = 1.05;
               show_value = false;
               stat = "ram_used";
@@ -1146,6 +1278,13 @@
             recorder_2 = {
               type = "noctalia/screen_recorder:recorder";
             };
+            segment = {
+              bg = "surface_container_high";
+              capsule = false;
+              fg = "on_tertiary";
+              glyph = "";
+              type = "shin/pixel-segments:segment";
+            };
             spacer = {
               type = "spacer";
             };
@@ -1154,6 +1293,10 @@
               type = "spacer";
             };
             status = {
+              capsule_fill = "surface_container_highest";
+              capsule_opacity = 1.0;
+              capsule_radius = 0.0;
+              color = "on_surface";
               type = "fel/quill:status";
             };
             temp = {
@@ -1165,7 +1308,10 @@
             };
             tray = {
               capsule = true;
-              capsule_opacity = 0.5;
+              capsule_fill = "surface_container_highest";
+              capsule_opacity = 1.0;
+              capsule_radius = 0.0;
+              color = "on_primary_container";
               drawer = true;
               hidden = [ "wayscriber" "blueman" "network" ];
               match_adjacent_spacing = true;
@@ -1186,14 +1332,19 @@
               type = "alexander/screen-toolkit:widget";
             };
             workspaces = {
+              change_color_on_hover = false;
+              empty_color = "outline_variant";
+              focused_color = "tertiary";
               hide_when_empty = true;
               label_source = "name";
               labels_only_when_occupied = true;
               max_label_chars = 3;
+              occupied_color = "on_surface_variant";
               pill_scale = 0.85;
               scale = 1.1;
               separator = " ";
-              style = "focus_hint";
+              separator_color = "outline_variant";
+              style = "minimal";
               type = "workspaces";
             };
           };
