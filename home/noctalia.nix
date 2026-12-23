@@ -572,9 +572,6 @@
             show_actions = true;
             show_app_name = true;
           };
-          notifications = {
-            background_opacity = 1.0;
-          };
           osd = {
             background_opacity = 0.95;
             border = false;
@@ -608,11 +605,6 @@
               "record-audio-out" = true;
               "video-path" = "/Media/Records/screencast";
             };
-            "ashur-d/wallpaper-widget" = {
-              hub_placement = "attached";
-              hub_position = "auto";
-              wallpaper_dir = "~/Pictures";
-            };
             "ezio-noir/umbriel-submap" = {
               enable_osd = true;
             };
@@ -623,10 +615,6 @@
               compact_placement = "attached";
               desktop_placement = "attached";
               wide_placement = "attached";
-            };
-            "mhdomer/kumacat" = {
-              cat_size = 23;
-              runner_style = "horse";
             };
             "noctalia/screen_recorder" = {
               audio_codec = "aac";
@@ -1108,10 +1096,6 @@
             keyboard_layout = {
               hide_when_single_layout = false;
               type = "keyboard_layout";
-            };
-            kumacat = {
-              scale = 0.8500000000000001;
-              type = "mhdomer/kumacat:kumacat";
             };
             lock_keys = {
               display = "short";
