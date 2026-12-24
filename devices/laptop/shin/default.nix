@@ -54,6 +54,7 @@ let
     "opencode"
     "calibre"
     "neovide"
+    "technicalPostingTrigger"
   ];
 
   hostFeatures = nixosFeatures ++ homeFeatures;
