@@ -613,6 +613,11 @@ default_scratchpad = "music"
 default_focused = true
 dim_behind = 0.2
 
+[[window_rule]]
+match.app_id = "^chromium-browser$"
+default_focused = false
+focus_on_activate = false
+
 [[scratchpad]]
 name = "read"
 layout.mode = "scrolling"
