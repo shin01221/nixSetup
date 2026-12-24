@@ -119,6 +119,8 @@ anything outside the narrowed rules are handed to the user.
 - Never hardcode a home directory. Derive it from `homeDir`/`userName` (passed
   via NixOS `specialArgs` and Home Manager `extraSpecialArgs`) or
   `config.home.homeDirectory`.
+- Do not include desktop wallpaper paths in the Noctalia Home Manager module;
+  desktop wallpaper is GUI/state-managed.
 - Hardware values (disks, UUIDs, monitor names, device workarounds) belong in
   `devices/`, never in `modules/`.
 - NixOS cannot read Home Manager config, and standalone Home Manager cannot read
@@ -177,9 +179,9 @@ secrets, and do not weaken `.gitignore` entries for `secrets.fish`.
   the Commands section:
   - NixOS: `sudo -n "$(realpath "$(command -v nixos-rebuild)")" switch --flake /home/shin/nixos#shin`
   - Home Manager: `home-manager switch --flake /home/shin/nixos#shin`
-  `nh` is not used for agent-driven switches: it invokes the
-  `/run/current-system` wrapper path, which the narrowed NOPASSWD rules do not
-  match, so it falls back to a password prompt.
+    `nh` is not used for agent-driven switches: it invokes the
+    `/run/current-system` wrapper path, which the narrowed NOPASSWD rules do not
+    match, so it falls back to a password prompt.
 - `#` starts a comment in sudoers, so a rule ending in
   `--flake /home/shin/nixos#shin` would be truncated at the `#`. The feature
   module re-adds the two flake rules with `\#` escaped; do not remove that
