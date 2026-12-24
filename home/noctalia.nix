@@ -149,6 +149,7 @@
               capsule_thickness = 0.92;
               center = [ "pixel_cap_center_left" "group:g3" "pixel_cap_center_right" ];
               color = "on_surface";
+              compositor_blur = true;
               concave_edge_corners = false;
               contact_shadow = false;
               dead_zone = { };
@@ -256,6 +257,7 @@
                 rotation = 0.0;
                 settings = {
                   background = false;
+                  background_opacity = 0.92;
                   bands = 96.0;
                   centered = true;
                   mirrored = true;
@@ -880,9 +882,9 @@
           };
           theme = {
             builtin = "Gruvbox";
-            community_palette = "Shien";
+            community_palette = "Nord Aurora";
             custom_palette = "Miasma";
-            mode = "light";
+            mode = "dark";
             source = "community";
             templates = {
               builtin_ids = [ "btop" "cava" "foot" "gtk3" "gtk4" "ghostty" "kcolorscheme" "luciole" "qt" "umbriel" ];
@@ -966,39 +968,6 @@
               };
             };
             wallpaper_scheme = "m3-tonal-spot";
-          };
-          wallpaper = {
-            automation = {
-              enabled = false;
-              interval_seconds = 1800;
-              order = "random";
-              recursive = false;
-            };
-            default = {
-              path = "${homeDir}/Pictures/Wallpapers/Wallhaven/wallhaven-jerxop.png";
-            };
-            directory = "${homeDir}/Pictures";
-            directory_dark = "";
-            directory_light = "";
-            edge_smoothness = 0.30000001192092896;
-            enabled = true;
-            fill_color = "#111111";
-            fill_mode = "stretch";
-            last = {
-              path = "${homeDir}/Pictures/Wallpapers/Wallhaven/wallhaven-jerxop.png";
-            };
-            monitors = {
-              "eDP-1" = {
-                path = "${homeDir}/Pictures/Wallpapers/Wallhaven/wallhaven-jerqqw.png";
-              };
-              "eDP-2" = {
-                path = "${homeDir}/Pictures/Wallpapers/Wallhaven/wallhaven-jerxop.png";
-              };
-            };
-            per_monitor_directories = false;
-            transition = [ "fade" ];
-            transition_duration = 1500.0;
-            transition_on_startup = false;
           };
           weather = {
             effects = true;
@@ -1182,30 +1151,36 @@
               type = "volume";
             };
             pixel_cap_center_left = {
+              capsule_opacity = 1.0;
               interactive = false;
               fg = "tertiary_container";
               segments = "first";
               type = "shin/pixel-segments:segment";
             };
             pixel_cap_center_right = {
+              capsule_opacity = 1.0;
               interactive = false;
               fg = "tertiary_container";
               segments = "first";
               type = "shin/pixel-segments:segment-right";
             };
             pixel_cap_end_left = {
+              capsule_opacity = 1.0;
               interactive = false;
               fg = "surface_container_highest";
               segments = "first";
               type = "shin/pixel-segments:segment";
             };
             pixel_cap_end_right = {
+              capsule_opacity = 1.0;
               interactive = false;
               fg = "surface_container_highest";
               segments = "first";
               type = "shin/pixel-segments:segment-right";
             };
             pixel_cap_start_left = {
+              bg = "surface";
+              capsule_opacity = 1.0;
               interactive = false;
               fg = "secondary_container";
               segments = "first";
@@ -1213,13 +1188,16 @@
             };
             pixel_seam_end_clock_g1 = {
               bg = "surface_container";
+              capsule_opacity = 1.0;
               interactive = false;
               fg = "surface_container_high";
+              scale = 1.1;
               segments = "both";
               type = "shin/pixel-segments:segment-right";
             };
             pixel_seam_end_g1_status = {
               bg = "surface_container";
+              capsule_opacity = 1.0;
               interactive = false;
               fg = "surface_container_highest";
               segments = "both";
@@ -1227,12 +1205,15 @@
             };
             pixel_seam_end_tray_clock = {
               bg = "surface_container_high";
+              capsule_opacity = 1.0;
               interactive = false;
               fg = "surface_container_highest";
+              scale = 1.1;
               segments = "both";
               type = "shin/pixel-segments:segment-right";
             };
             pixel_seam_start_g2_bar = {
+              capsule_opacity = 1.0;
               interactive = false;
               fg = "surface_container_high";
               segments = "first";
@@ -1240,8 +1221,11 @@
             };
             pixel_seam_start_shin_g2 = {
               bg = "surface_container_high";
+              capsule = false;
+              capsule_opacity = 1.0;
               interactive = false;
               fg = "secondary_container";
+              scale = 1.1;
               segments = "both";
               type = "shin/pixel-segments:segment-right";
             };
@@ -1261,8 +1245,10 @@
             };
             segment = {
               bg = "surface_container_high";
+              capsule_padding = 0;
               interactive = false;
-              fg = "on_tertiary";
+              fg = "surface_container";
+              scale = 1.1;
               type = "shin/pixel-segments:segment";
             };
             spacer = {
